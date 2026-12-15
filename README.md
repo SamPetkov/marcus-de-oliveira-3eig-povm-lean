@@ -4,6 +4,20 @@
 
 Lean 4 companion to [Hexagon 2612.01995](https://hexagonmath.org/2612.01995), *The Complete $3 \times 3$ Three-Outcome POVM Minor Polytope, All $(r_1,r_2,r_3) \times (N-3,1,1,1)$ Complex Normal Marcus–de Oliveira Conjecture, and Universal $m$-Way Projection-DPP Dominance*. The author describes the work as primarily AI-generated.
 
+<!-- mathematical-illustration -->
+## Can the same eight weights follow a moving determinant?
+
+Pair the eigenvalues of two matrices, add each pair and multiply the sums. If the matrices share an eigenbasis, the right pairing gives the determinant of their sum. What if their eigenvectors point in different directions? In the example below, three independent $45^\circ$ rotations give two possible pairings apiece. The average of the resulting eight products equals $\det(A+B)$ even as an eigenvalue moves around a circle.
+
+Petkov’s proof uses a three-outcome measurement to find fixed probability weights for **any** change of eigenbasis between two complex normal matrices when $A$ has at most three distinct eigenvalues and all but at most three eigenvalues of $B$ coincide. The weights can depend on the eigenvectors and the grouping of the eigenvalues. They need no adjustment when the values change.
+
+![A moving eigenvalue deforms the polygon of possible pairing products in the complex plane. The determinant stays at the center of mass of eight highlighted products.](docs/intuition/motion.gif)
+
+The eight equal weights come from this particular six-dimensional example with multiplicities $(2,2,2)$ and $(3,1,1,1)$, while the general theorem allows unequal weights.
+
+[Reproduce the animation](docs/intuition/make_motion.py)
+<!-- /mathematical-illustration -->
+
 ## Which determinants does this cover?
 
 Suppose $A$ and $B$ are complex normal matrices of size $N$, with eigenvalues $\alpha_i$ and $\beta_i$ counted with multiplicity. Suppose $A$ has at most three distinct eigenvalues, and some complex number $\mu_0$ agrees with all but at most three entries of $\beta$. Then
