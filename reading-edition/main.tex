@@ -1,0 +1,1138 @@
+\documentclass[10pt]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[expansion=false]{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks,breaklinks=true]{hyperref}
+\def\UrlBreaks{\do\/\do\_\do\-\do\.\do\:}
+\def\UrlBigBreaks{\do\/\do\_}
+
+\hypersetup{
+  pdftitle={The Complete 3x3 Three-Outcome POVM Minor Polytope, All (r1,r2,r3) x (N-3,1,1,1) Complex Normal Marcus-de Oliveira Conjecture, and Universal m-Way Projection-DPP Dominance},
+  pdfauthor={Samuil Petkov}
+}
+
+\newtheorem{maintheorem}{Theorem}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\calF}{\mathcal{F}}
+\newcommand{\calP}{\mathcal{P}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\adj}{\operatorname{adj}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Id}{\operatorname{Id}}
+\newcommand{\POVM}{\mathrm{POVM}}
+\newcommand{\code}[1]{\textup{\texttt{#1}}}
+\newcommand{\hashcode}[1]{\textup{\nolinkurl{#1}}}
+
+\title[3-Outcome POVM Minor Polytope and Marcus--de Oliveira Conjecture]{The Complete $3 \times 3$ Three-Outcome POVM Minor Polytope, All $(r_1, r_2, r_3) \times (N - 3, 1, 1, 1)$ Complex Normal Marcus--de Oliveira Conjecture, and Universal $m$-Way Projection-DPP Dominance}
+
+\author{Samuil Petkov}
+\address{Department of Physics, \'Ecole normale sup\'erieure, Universit\'e PSL, Paris, France}
+\email{samuil.petkov@phys.ens.psl.eu}
+\date{13 December 2026}
+
+\subjclass[2020]{Primary 15A15, 15A42; Secondary 05D05, 60G55, 81P15, 68V20}
+\keywords{Marcus--de Oliveira determinantal conjecture, normal matrices, positive operator-valued measures, Fourier--Motzkin elimination, mixed discriminants, determinantal point processes, exterior algebra, Schur complement, Lean 4 formalization}
+
+\usepackage{xcolor}
+\definecolor{CrossRef}{HTML}{174CA0}
+\definecolor{CitationGreen}{HTML}{006955}
+\definecolor{ExternalLink}{HTML}{802F3E}
+\definecolor{ProofLink}{HTML}{693A90}
+\hypersetup{colorlinks=true,linkcolor=CrossRef,citecolor=CitationGreen,urlcolor=ExternalLink,filecolor=ProofLink,pdfborder={0 0 0}}
+\providecommand{\proofhref}[2]{\href{#1}{\textcolor{ProofLink}{#2}}}
+\begin{document}
+
+\begin{abstract}
+We resolve a new infinite family of the Marcus--de Oliveira determinantal conjecture (1973) together with its exact quantum-measurement minor polytope and three companion structural theorems, with all five main theorems unconditionally proved and end-to-end formally verified in Lean~4.31.0 using zero external hypotheses and standard axioms only.
+
+First, we determine the complete polyhedral description of the $19$-dimensional $3 \times 3$ three-outcome positive operator-valued measure (POVM) minor polytope $P_{\POVM}(3, 3) \subset \{v \in \R^{20} : v_0 = 1\}$ (and its $20$-dimensional homogeneous cone): via a $7$-step exact integer-cleared Fourier--Motzkin elimination ($1{,}448$ acyclic cone-pruning certificates with cleared denominator at most~$4$ and weight at most~$3$), we show that $P_{\POVM}(3, 3)$ is defined by exactly $94$ facets forming $10$ orbits under $S_3 \times S_3$ (with backward lifting / sufficiency of the $94$ inequalities and the $10$-orbit reduction formally verified in Lean~4.31.0, and forward necessity plus exact rank-$19$ irredundancy of all $94$ facets verified symbolically over $\Q$ in \code{anc/verify\_all\_theorems.py}). Using three exact $2 \times 2$ algebraic identities that eliminate matrix square roots and inverse-monotonicity lemmas, together with strict interior perturbation $(1 - \varepsilon)(A, B, C) + \frac{\varepsilon}{3}(I_3, I_3, I_3)$ as $\varepsilon \to 0^+$, we give elementary analytic proofs of all $10$ orbit inequalities and establish the universal polynomial identity $\POVM(3, 3)$: every $3 \times 3$ complex PSD triple $(A, B, C)$ with $A + B + C = I_3$ satisfies $\det(x_0 A + x_1 B + x_2 C + \diag(\beta)) = \sum_{c \in \{0,1,2\}^3} W(c)\prod_{j=0}^2(x_{c_j} + \beta_j)$ for nonnegative probability weights $W(c)$ independent of $(x, \beta)$ (Theorem~5A).
+
+Second, via Naimark dilation and the Weinstein--Aronszajn identity, we prove that for every $k \ge 0$, $\POVM(k, 3)$ is \emph{equivalent} to eigenvalue-independent Marcus--de Oliveira convexity for all $N \ge k$, all three-distinct-eigenvalue spectra $(r_1, r_2, r_3)$, and all $(N - k, 1^k)$ normal partners (Theorem~4). Combined with Theorem~5A and an exact rank-support vanishing theorem for $r_a < 3$, this proves the complex normal Marcus--de Oliveira conjecture---with eigenvalue-independent weights---for all $N \ge 0$ and all pairs $(r_1, r_2, r_3) \times (N - 3, 1, 1, 1)$ with unrestricted complex eigenvalues (Theorem~5B). While bare inclusion on coarsenings with at most $3$ distinct eigenvalues of $B$ or concyclic/collinear $4$-eigenvalue spectra of $B$ is subsumed by Drury's two-circle theorem (2006, Corollary~1.3, together with Drury~2007 for disjoint circles) and spectra admitting a generalized circle through $\sigma(A)$ containing at least $N - 3$ negated eigenvalues of $B$ fall under M\"obius--Shitov (2025), Theorem~5B establishes bare inclusion for generic non-concyclic $4$-point partner spectra outside these spectral-geometry sufficient conditions---beginning at $(2, 2, 2) \times (3, 1, 1, 1)$---and produces universal eigenvalue-independent weights across all $(r_1, r_2, r_3) \times (N - 3, 1, 1, 1)$ (extending beyond the $(r_1, r_2, 1)$ weights of our companion paper whenever $r_1, r_2, r_3 \ge 2$).
+
+Third, we establish three companion results governing the general $3$-eigenvalue frontier: (i)~a universal $m$-way pairwise cross-intersecting projection-DPP inequality $\sum_{a=1}^m q_a(\calF_a) \le 1$ valid for all $m \ge 1$ and $\sum r_a \le n$ via exterior algebra (Theorem~1), strictly dominating all $\binom{m}{2}$ pairwise Lyons couplings combined (by a sharp margin of $3/2$ versus $1$ at $n = 6$, $(2, 2, 2)$); (ii)~a universal four-color obstruction proving that eigenvalue-independent weights fail for \emph{every} partition with at least $4$ distinct eigenvalues via a simultaneous permutation conjugate of an explicit $O(4, \Q)$ Farkas witness giving $-3/98 < 0$ (Theorem~2), complementing our positive three-color universal-weights theorem against partners with at most three exceptional positions (while arbitrary-partner eigenvalue-independent weights for three colors remain open); and (iii)~Schur-complement PSD minor dominance, resolving the non-trivial facet \code{F01} of $n = 6$ $(2, 2, 2)$ including its singular boundary (Theorem~3).
+
+All five main theorems are verified across $5$ Lean~4.31.0 modules ($11{,}058$ lines, $35$ exported theorems, $234$ lemmas, zero \code{sorry}, zero \code{native\_decide}, zero compiler warnings) depending strictly on \code{[propext]} ($9$ theorems) or \code{[propext, Classical.choice, Quot.sound]} ($26$ theorems), accompanied by an independent exact symbolic/rational, $100$-digit, and numerical regression verification suite (\code{anc/verify\_all\_theorems.py}, $6/6$ checks passed).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+Let $A, B \in M_N(\C)$ be two $N \times N$ complex normal matrices ($A A^* = A^* A$, $B B^* = B^* B$) with eigenvalue tuples $\alpha = (\alpha_1, \dots, \alpha_N) \in \C^N$ and $\beta = (\beta_1, \dots, \beta_N) \in \C^N$, counted with algebraic multiplicity. Writing $A = U_1 D_\alpha U_1^*$ and $B = U_2 D_\beta U_2^*$ with $U_1, U_2 \in U(N)$ and $U := U_1^* U_2 \in U(N)$ yields $\det(A + B) = \det(D_\alpha + U D_\beta U^*)$. The \emph{Marcus--de Oliveira determinantal conjecture} (MOC)~\cite{Marcus1973,deOliveira1982} asserts that for every $N \ge 1$ and all normal matrices $A, B \in M_N(\C)$,
+\begin{equation}
+  \label{eq:moc}
+  \det(A + B) \in \conv_{\R}\bigl\{ z_\sigma : \sigma \in S_N \bigr\},
+  \qquad
+  z_\sigma := \prod_{i=1}^{N} (\alpha_i + \beta_{\sigma(i)}),
+\end{equation}
+where $\conv_{\R}$ denotes the real convex hull in $\C \cong \R^2$ and $S_N$ is the symmetric group on $[N] := \{1, \dots, N\}$.
+
+\subsection{Background and the current frontier}
+More than five decades after its formulation, \eqref{eq:moc} remains open in general for all $N \ge 5$ (see~\cite{BebianoProvidencia2025} and the \code{google-deepmind/formal-conjectures} target~\cite{FormalConjectures}). Known partial resolutions cluster along three axes:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Low dimension and orthogonal compound lifting:} $N = 2$ is elementary, and $N = 3$ was proved by Bebiano, Merikoski, and da Provid\^encia~\cite{BebianoMerikoskiProvidencia1987}. At $N = 4$, Drury~\cite{Drury2004} proved the external vertices conjecture, and an unrefereed October~2026 preprint by Zheng~\cite{Zheng2026} claims a proof of $N = 4$ via Gale duality and elliptic curves reducing $U(4)$ compound vectors to $\conv(M(O(4)))$. In December~2026, Eriksson~\cite{Eriksson2026} disproved the higher-dimensional orthogonal compound lifting conjecture $M(U(N)) \subseteq \conv(M(O(N)))$ for every $N \ge 6$ using Tao's $S_6$ matrix and $\operatorname{Out}(S_6)$, leaving $N = 5$ as the sole undecided dimension for that lifting question.
+  \item \emph{Spectral-geometry and unitary restrictions:} Hermitian pairs (Fiedler~\cite{Fiedler1971}), positive definite plus skew-Hermitian~\cite{ProvidenciaBebiano1986}, essentially Hermitian pairs~\cite{BebianoKovacecProvidencia1994}, and Drury~\cite[Theorem~1.2]{Drury2006} (Hermitian $A$ plus a non-real unimodular scalar multiple of a Hermitian $B$). Combining these via simultaneous M\"obius transformations with the separate disjoint-circles / scalar-multiples-of-unitaries theorem of Drury~\cite{Drury2007} (cited as a preprint inside~\cite[Corollary~1.3]{Drury2006}), \emph{Drury's two-circle theorem}~\cite[Corollary~1.3]{Drury2006} (together with~\cite{Drury2007}) establishes~\eqref{eq:moc} whenever $\sigma(A) \subset C_A$ and $\sigma(B) \subset C_B$ lie on generalized circles (circles or lines in $\widehat{\C}$): coinciding circles reduce to Hermitian pairs~\cite{Fiedler1971}, tangent circles reduce to parallel lines~\cite{BebianoKovacecProvidencia1994}, circles intersecting at two points reduce to intersecting lines~\cite[Theorem~1.2]{Drury2006}, and disjoint circles reduce to concentric circles~\cite{Drury2007}. In particular, this subsumes bare MOC inclusion whenever both $A$ and $B$ have at most $3$ distinct eigenvalues, or whenever $A$ has $\le 3$ distinct eigenvalues and $\sigma(B)$ is concyclic or collinear. Further regimes include Householder reflections~\cite{Drury1999}; $J$-doubly stochastic reductions~\cite{BebianoProvidenciaKovacec2007}; normal dilations~\cite{Rodtes2021}; variational regimes~\cite{MuleroMartinez2026}; and Shitov's theorem~\cite{Shitov2025} proving~\eqref{eq:moc} when all eigenvalues of $A$ and all-but-at-most-three eigenvalues of $B$ are real.
+  \item \emph{Spectral-multiplicity restrictions with arbitrary normal spectra:} Merikoski and Virtanen~\cite{MerikoskiVirtanen1993} proved~\eqref{eq:moc} when $A$ has at most two distinct eigenvalues (partition $(r_1, r_2)$); Kova\v{c}ec~\cite{Kovacec1994} proved the case when $A$ has an eigenvalue of multiplicity at least $N - 2$ (partition $(N - 2, 1, 1)$); and our companion paper~\cite{Petkov2026} settled all partitions $(r_1, r_2, 1)$ with arbitrary normal $B$ via Lyons's~\cite{Lyons2003} pairwise ($m = 2$) exterior-algebra projection-DPP stochastic domination theorem.
+\end{itemize}
+
+A strong form of~\eqref{eq:moc} asks for \emph{eigenvalue-independent} probability weights $W(\sigma) \ge 0$ ($\sum_{\sigma \in S_N} W(\sigma) = 1$), depending only on $U$ and the spectral multiplicity partition, such that $\det(D_\alpha + U D_\beta U^*) = \sum_{\sigma \in S_N} W(\sigma) z_\sigma$ identically for all complex spectra. Drury~\cite{Drury1992} showed that such weights do not exist for general $U \in U(4)$ with four distinct eigenvalues $(1, 1, 1, 1)$. By contrast, in~\cite{Petkov2026} we proved eigenvalue-independent weights for every $(r_1, r_2, 1)$ partition and conjectured that they exist universally whenever $A$ has at most \emph{three} distinct eigenvalues $(r_1, r_2, r_3)$ with arbitrary $r_1, r_2, r_3 \ge 1$.
+
+\subsection{Conventions and statement of main results}
+Throughout this paper, every Hermitian inner product $\langle \cdot, \cdot \rangle$ on $\C^n$ or on $\Lambda \C^n \cong \C^{\calP([n])}$ is \emph{conjugate-linear in the first slot and linear in the second}: $\langle x, y \rangle = x^* y = \sum_i \overline{x_i}\, y_i$. For $M \in M_n(\C)$ and subsets $R, T \subseteq [n]$ (or $0$-indexed subsets of $\{0, \dots, n-1\}$ in the $3 \times 3$ POVM sections), $M_{R, T}$ denotes the submatrix with rows $R$ and columns $T$ in increasing order. A $k \times k$ \emph{$3$-outcome POVM} is a triple $(A_0, A_1, A_2)$ of complex Hermitian positive semidefinite matrices $A_a \in M_k(\C)$ ($A_a \succeq 0$) satisfying $A_0 + A_1 + A_2 = I_k$.
+
+We organize our five main theorems consistently with our Lean~4.31.0 formalization and ancillary verification suite (\code{anc/\allowbreak verify\_\allowbreak all\_\allowbreak theorems.py}). We state the three structural DPP/obstruction/Schur results (Theorems~\ref{thm:main-1}--\ref{thm:main-3}) followed by the exact POVM equivalence (Theorem~\ref{thm:main-4}) and the main breakthrough on $\POVM(3, 3)$ and $(r_1, r_2, r_3) \times (N - 3, 1, 1, 1)$ complex normal matrices (Theorem~\ref{thm:main-5}).
+
+\begin{maintheorem}[Universal $m$-way pairwise cross-intersecting projection-DPP inequality]
+  \label{thm:main-1}
+  Let $m \ge 1$ and $n \ge 0$, let $r_1, \dots, r_m \in \N$ satisfy $\sum_{a=1}^m r_a \le n$, and let $P_1, \dots, P_m \in M_n(\C)$ be pairwise orthogonal projections ($P_a^* = P_a = P_a^2$, $P_a P_b = 0$ for $a \neq b$, so $\sum_{a=1}^m P_a \preceq I_n$) with $\rank(P_a) = r_a$. For each $a \in \{1, \dots, m\}$, let $q_a(T) := \det((P_a)_{T, T})$ for $T \in \binom{[n]}{r_a}$ be the rank-$r_a$ projection-DPP probability mass function on $\binom{[n]}{r_a}$. Let $\calF_1, \dots, \calF_m$ be families $\calF_a \subseteq \binom{[n]}{r_a}$ that are \emph{pairwise cross-intersecting}: for all $a \neq b$, every $S \in \calF_a$ and $T \in \calF_b$ satisfy $S \cap T \neq \emptyset$. Then
+  \begin{equation}
+    \label{eq:thm1}
+    \sum_{a=1}^{m} \sum_{T \in \calF_a} \det\bigl((P_a)_{T, T}\bigr) \le 1.
+  \end{equation}
+\end{maintheorem}
+
+For $m = 2$, Theorem~\ref{thm:main-1} recovers the cross-intersecting Hall inequality deduced from Lyons~\cite[Theorem~6.2]{Lyons2003} in~\cite{Petkov2026}. For $m \ge 3$, Theorem~\ref{thm:main-1} is \emph{strictly stronger} than all $\binom{m}{2}$ pairwise Lyons inequalities combined (see Remark~\ref{rem:thm1-dominance}). Notice that~\eqref{eq:thm1} allows arbitrary unequal ranks, $r_a = 0$, and sub-identity sums $\sum_{a=1}^m P_a \preceq I_n$.
+
+\begin{maintheorem}[Universal four-color obstruction to eigenvalue-independent weights]
+  \label{thm:main-2}
+  Let $n \ge 4$, $s \ge 4$, and let $c : [n] \to [s]$ be any spectral color assignment taking at least $4$ distinct values (that is, an arbitrary multiplicity partition $(r_1, \dots, r_s)$ with at least $4$ positive parts). Then there exists an explicit real orthogonal matrix $U \in O(n, \Q) \subset U(n)$---namely a simultaneous permutation conjugate $P(U_4 \oplus I_{n-4})P^\top$ of $U_4 \oplus I_{n-4}$ (with denominator~$14$) acting as $U_4$ on four chosen representative coordinates $i_0, i_1, i_2, i_3 \in [n]$ with pairwise distinct colors $c(i_0), c(i_1), c(i_2), c(i_3)$ and as $I_{n-4}$ on the remaining $n - 4$ coordinates---admitting \emph{no} nonnegative weights $W : S_n \to \R_{\ge 0}$ such that
+  \[
+    \det\bigl(\diag(\lambda_{c(1)}, \dots, \lambda_{c(n)}) + U \diag(\mu_1, \dots, \mu_n) U^*\bigr)
+    = \sum_{\sigma \in S_n} W(\sigma) \prod_{i=1}^{n} \bigl(\lambda_{c(i)} + \mu_{\sigma(i)}\bigr)
+  \]
+  holds identically for all $\lambda \in \C^s$ and $\mu \in \C^n$.
+\end{maintheorem}
+
+Theorem~\ref{thm:main-2} establishes a universal four-color obstruction to eigenvalue-independent Marcus--de Oliveira convexity across all multiplicity partitions, extending Drury's $n = 4$, $(1, 1, 1, 1)$ counterexample~\cite{Drury1992} into a completely constructive rational obstruction with exact Farkas gap $-3/98 < 0$ for every partition having at least four distinct colors. Together with our positive universal-weights theorems for $(r_1, r_2, 1)$ against arbitrary partners~\cite{Petkov2026} and for arbitrary three-color partitions $(r_1, r_2, r_3)$ against partners with at most three exceptional positions (Theorem~\ref{thm:main-5}(B)), this leaves arbitrary-partner eigenvalue-independent weights for general three-color partitions $(r_1, r_2, r_3)$ as the open frontier (Remark~\ref{rem:open-frontier}).
+
+For any unitary $U \in U(n)$ with row partition $[n] = S_1 \sqcup S_2 \sqcup S_3$ of sizes $(r_1, r_2, r_3)$, nonnegative integers $k_1, k_2, k_3$ with $k_a \le r_a$, and a column subset $J \subseteq [n]$ of size $|J| = k_1 + k_2 + k_3$, define the summed squared-modulus compound minor
+\begin{equation}
+  \label{eq:C-def}
+  C(k_1, k_2, k_3; J)
+  := \sum_{\substack{I_1 \subseteq S_1,\, I_2 \subseteq S_2,\, I_3 \subseteq S_3 \\ |I_a| = k_a}}
+     \bigl|\det\bigl(U_{I_1 \cup I_2 \cup I_3,\, J}\bigr)\bigr|^2.
+\end{equation}
+In particular, $q_3(T_3) := |\det(U_{S_3, T_3})|^2 = C(0, 0, r_3; T_3)$ for $T_3 \in \binom{[n]}{r_3}$.
+
+\begin{maintheorem}[Schur-complement PSD minor dominance and facet \code{F01} of $(2, 2, 2)$]
+  \label{thm:main-3}
+  Let $U \in U(n)$ be partitioned by rows into $[n] = S_1 \sqcup S_2 \sqcup S_3$ of sizes $(r_1, r_2, r_3)$, and let $T_3 \in \binom{[n]}{r_3}$ be such that $A_3 := U_{S_3, T_3}$ is invertible. Write $A_1 := U_{S_1, T_3}$, $R_1 := U_{S_1, T_3^c}$, $R_3 := U_{S_3, T_3^c}$, and define the Schur complement $S_1' := R_1 - A_1 A_3^{-1} R_3 \in \C^{r_1 \times (r_1 + r_2)}$. Then:
+  \begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+    \item $S_1' (S_1')^* = I_{r_1} + A_1 (A_3^* A_3)^{-1} A_1^* \succeq I_{r_1}$.
+    \item Setting $Q := (S_1' (S_1')^*)^{-1/2} S_1' \in \C^{r_1 \times (r_1 + r_2)}$ ($Q Q^* = I_{r_1}$, defining the orthogonal projection $P_Q := Q^* Q$ and its rank-$r_1$ projection DPP $\mu_{T_3}$ on $\binom{T_3^c}{r_1}$), for every $K \subseteq T_3^c$ with $|K| = k \le r_1$,
+    \begin{equation}
+      \label{eq:thm3-dom}
+      C(k, 0, r_3; T_3 \cup K)
+      = q_3(T_3) \sum_{I_1 \in \binom{[r_1]}{k}} \bigl|\det\bigl((S_1')_{I_1, K}\bigr)\bigr|^2
+      \ge q_3(T_3)\,\det\bigl((P_Q)_{K, K}\bigr)
+      = q_3(T_3)\,\Pr_{\mu_{T_3}}[K \subseteq T_1].
+    \end{equation}
+    \item In particular, for $n = 6$, $(r_1, r_2, r_3) = (2, 2, 2)$, any $U \in U(6)$ (whether or not $A_3$ is invertible), and any partition $[6] = Y \sqcup Z \sqcup \{x_1, x_2\}$ with $|Y| = |Z| = 2$,
+    \begin{equation}
+      \label{eq:thm3-f01}
+      q_3(Y) \le C(2, 0, 2; Y \cup Z) + C(1, 0, 2; Y \cup \{x_1\}) + C(1, 0, 2; Y \cup \{x_2\}).
+    \end{equation}
+  \end{enumerate}
+\end{maintheorem}
+
+Next we state the exact quantum-measurement reduction governing all three-distinct-eigenvalue Marcus--de Oliveira problems. For any integer $k \ge 0$, let $\POVM(k, 3)$ denote the statement:
+\begin{quote}
+  \emph{For every $k \times k$ complex $3$-outcome POVM $(A_0, A_1, A_2)$ ($A_a \succeq 0$, $A_0 + A_1 + A_2 = I_k$), there exist nonnegative weights $W : \{0, 1, 2\}^k \to \R_{\ge 0}$ with $\sum_c W(c) = 1$ such that identically for all $(x_0, x_1, x_2) \in \C^3$ and $(\beta_1, \dots, \beta_k) \in \C^k$,}
+  \begin{equation}
+    \label{eq:povm-k-3}
+    \det\bigl(x_0 A_0 + x_1 A_1 + x_2 A_2 + \diag(\beta_1, \dots, \beta_k)\bigr)
+    = \sum_{c \in \{0, 1, 2\}^k} W(c) \prod_{j=1}^{k} (x_{c_j} + \beta_j).
+  \end{equation}
+\end{quote}
+
+\begin{maintheorem}[Exact $\POVM(k, 3) \iff$ eigenvalue-independent MOC equivalence]
+  \label{thm:main-4}
+  For every integer $k \ge 0$, the statement $\POVM(k, 3)$ holds if and only if eigenvalue-independent Marcus--de Oliveira convexity holds for all $N \ge k$, all unitaries $U \in U(N)$, all $3$-colorings $c : [N] \to \{0, 1, 2\}$ (arbitrary multiplicity partitions $(r_0, r_1, r_2)$ with $r_0 + r_1 + r_2 = N$), and all distinguished $k$-tuples $B_{\mathrm{idx}} : [k] \hookrightarrow [N]$ (corresponding to partner spectra $(\mu_0^{N-k}, \mu_1, \dots, \mu_k)$ or any coarsening thereof).
+\end{maintheorem}
+
+Our main breakthrough establishes $\POVM(3, 3)$ unconditionally and thereby resolves the entire infinite family $(r_1, r_2, r_3) \times (N - 3, 1, 1, 1)$ of the complex normal Marcus--de Oliveira conjecture:
+
+\begin{maintheorem}[Complete proof of $\POVM(3, 3)$ and all $(r_1, r_2, r_3) \times (N - 3, 1, 1, 1)$ complex normal MOC]
+  \label{thm:main-5}
+  \leavevmode
+  \begin{enumerate}[label=\textup{\textbf{(\Alph*)}},leftmargin=2.4em]
+    \item \emph{($3 \times 3$ Three-Outcome POVM Theorem.)} $\POVM(3, 3)$ holds unconditionally for every $3 \times 3$ complex Hermitian POVM $(A, B, C)$ ($A, B, C \succeq 0$, $A + B + C = I_3$). Moreover, by diagonal padding, $\POVM(k, 3)$ holds for every $k \le 3$.
+    \item \emph{(Complex Normal Marcus--de Oliveira Theorem.)} For every $N \ge 0$, every pair of complex normal matrices $A, B \in M_N(\C)$ with eigenvalue tuples $\alpha, \beta \in \C^N$ such that $A$ has at most $3$ distinct eigenvalues ($|\{\alpha_1, \dots, \alpha_N\}| \le 3$, arbitrary multiplicities $(r_1, r_2, r_3)$) and there exists $\mu_0 \in \C$ such that at most three entries of $\beta$ differ from $\mu_0$ ($|\{i \in [N] : \beta_i \neq \mu_0\}| \le 3$; for $N \ge 4$, this says $\mu_0$ is an eigenvalue of $B$ of multiplicity at least $N - 3$, i.e., spectrum $(N - 3, 1, 1, 1)$ or any coarsening), we have
+    \begin{equation}
+      \label{eq:thm5b}
+      \det(A + B) \in \conv_{\R}\left\{ \prod_{i=1}^{N} (\alpha_i + \beta_{\sigma(i)}) : \sigma \in S_N \right\}.
+    \end{equation}
+    The same inclusion holds with the roles of $A$ and $B$ swapped. Furthermore, when $N \ge 3$ and $A = U_1 D_\alpha U_1^*$, $B = U_2 D_\beta U_2^*$, the convex weights $W(\sigma) \ge 0$ ($\sum_{\sigma \in S_N} W(\sigma) = 1$) depend solely on $U = U_1^* U_2$, the $3$-coloring of $A$, and the $3$ distinguished positions of $B$, and are completely independent of the complex eigenvalues $(\lambda_0, \lambda_1, \lambda_2, \mu_0, \mu_1, \mu_2, \mu_3) \in \C^7$.
+  \end{enumerate}
+\end{maintheorem}
+
+\begin{remark}[Scope relative to Drury's two-circle theorem, M\"obius--Shitov, and~\cite{Petkov2026}]
+  \label{rem:novelty-and-shitov}
+  Several precision points clarify the exact scope of Theorem~\ref{thm:main-5} relative to prior literature:
+  \begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+    \item \emph{Comparison with Drury's two-circle theorem~\cite[Corollary~1.3]{Drury2006}, \cite{Drury2007} and low-order / $(r_1, r_2, 1)$ regimes:} By Drury's two-circle theorem~\cite[Corollary~1.3]{Drury2006} together with~\cite{Drury2007} (for disjoint generalized circles), bare MOC inclusion~\eqref{eq:thm5b} holds whenever $\sigma(A) \subset C_A$ and $\sigma(B) \subset C_B$ for generalized circles (circles or lines in $\widehat{\C}$) $C_A, C_B$. Because any $\le 3$ points in $\C$ automatically lie on a generalized circle $C_A$, bare MOC inclusion in Theorem~\ref{thm:main-5}(B) is subsumed by~\cite{Drury2006,Drury2007} whenever $\sigma(B)$ has at most $3$ distinct eigenvalues or its $4$ distinct eigenvalues $\{\mu_0, \mu_1, \mu_2, \mu_3\}$ are concyclic or collinear (real cross-ratio). In addition, $N \le 3$ is classical~\cite{BebianoMerikoskiProvidencia1987}, $N = 4$ is claimed in Zheng's unrefereed preprint~\cite{Zheng2026}, and at $N = 5$ any $3$-part partition $(r_1, r_2, r_3)$ has $\min r_a \le 1$, already covered by Kova\v{c}ec~\cite{Kovacec1994} and~\cite{Petkov2026}.
+    \item \emph{Exact M\"obius--Shitov criterion~\cite{Shitov2025} and generic non-overlap starting at $(2, 2, 2) \times (3, 1, 1, 1)$:} MOC is invariant under simultaneous M\"obius transformations $\alpha_i \mapsto T(\alpha_i)$, $-\beta_j \mapsto T(-\beta_j)$, which preserve generalized circles in $\widehat{\C}$. Shitov's theorem~\cite{Shitov2025} applies after a simultaneous M\"obius map $T$ sending $\sigma(A)$ and at least $N - 3$ eigenvalues of $-\sigma(B)$ (counted with multiplicity) into $\R$ if and only if some generalized circle $C \supset \sigma(A)$ contains at least $N - 3$ points of $-\sigma(B)$ counted with multiplicity (or symmetrically with $A$ and $B$ swapped). In particular, non-concyclicity of $\sigma(B)$ alone does \emph{not} exclude Shitov's theorem: for instance, at $N = 6$ with $\sigma(A) = (0, 0, 1, 1, 2, 2) \subset \R$, both $\sigma(B) = (3, 3, 3, 4, 5, i)$ (where $-\mu_0 = -3 \in \R$ already gives $3$ points, and $5$ with $-4, -5$) and $\sigma(B) = (i, i, i, 3, 4, 5)$ (where the three singleton partner eigenvalues give $-3, -4, -5 \in \R$) have non-concyclic $4$-point partner spectra yet are covered directly by Shitov~\cite{Shitov2025}. Outside these generalized-circle and M\"obius--Shitov sufficient conditions, Theorem~\ref{thm:main-5}(B) covers generic non-concyclic $4$-point partner spectra for all $N \ge 6$ with $r_1, r_2, r_3 \ge 2$, beginning with multiplicities $(2, 2, 2) \times (3, 1, 1, 1)$: for example, taking $\lambda = (0, 1, i)$ (determining the unique circle $C_A : x^2 + y^2 - x - y = 0$) and $\mu_0 = -2 - 3i$, $\mu_1 = 2 + i$, $\mu_2 = -3 + 4i$, $\mu_3 = 5 - 2i$, none of $-\mu_0, -\mu_1, -\mu_2, -\mu_3$ lies on $C_A$ and $\{\mu_0, \mu_1, \mu_2, \mu_3\}$ is non-concyclic, so neither Drury~\cite{Drury2006,Drury2007} nor M\"obius--Shitov~\cite{Shitov2025} applies in either factor order. Moreover, Theorem~\ref{thm:main-5}(B) produces universal eigenvalue-independent weights $W(\sigma)$ (strictly beyond the $(r_1, r_2, 1)$ universal weights of~\cite{Petkov2026} whenever $r_1, r_2, r_3 \ge 2$), while Theorem~\ref{thm:main-5}(A) ($\POVM(3, 3)$ and the $94$-facet / $10$-orbit description of $P_{\POVM}(3, 3)$) and Theorem~\ref{thm:main-4} (Naimark equivalence) are new across their full stated domains.
+    \item \emph{Orthogonality to~\cite{Petkov2026} and contrast with quantum channel mixed discriminants:} Our companion paper~\cite{Petkov2026} resolves $(r_1, r_2, 1) \times \text{arbitrary normal } B$ (requiring $r_3 = 1$, with no restriction on $B$), whereas Theorem~\ref{thm:main-5}(B) removes $r_3 = 1$ completely for $(r_1, r_2, r_3) \times (N - 3, 1, 1, 1)$ via an entirely different mechanism (exact polyhedral elimination + $2 \times 2$ Schur-complement inequalities). In quantum information theory, Frenkel and Weiner~\cite{FrenkelWeiner2015} used nonnegativity of mixed discriminants of POVMs to characterize classical-quantum channel matrices $a_{ij} = \tr(E_i \rho_j)$; by contrast, Theorem~\ref{thm:main-5}(A) characterizes the full $19$-dimensional normalized determinantal minor polytope $P_{\POVM}(3, 3) \subset \{v \in \R^{20} : v_0 = 1\}$ (equivalently its $20$-dimensional homogeneous cone) and proves the multivariate polynomial representation~\eqref{eq:povm-k-3}.
+  \end{enumerate}
+\end{remark}
+
+\subsection{Organization of the paper}
+Section~\ref{sec:polytope} sets up the $20$-moment-coordinate ($19$-dimensional affine) formulation of $P_{\POVM}(3, 3)$, the $7$-step integer-cleared Fourier--Motzkin elimination producing $94$ facets, constructive backward lifting, and the $S_3 \times S_3$ reduction to $10$ orbit representatives. Section~\ref{sec:orbits} introduces the three square-root-free $2 \times 2$ algebraic identities and proves all $10$ orbit inequalities and Theorem~\ref{thm:main-5}(A), including singular boundary closure via $\varepsilon \to 0^+$. Section~\ref{sec:naimark} proves the $k \le 3$ padding lemma, the $r_a < k$ support-vanishing theorem, Theorem~\ref{thm:main-5}(B), and Theorem~\ref{thm:main-4} via explicit $3k \times 3k$ Naimark dilation. Section~\ref{sec:companion} proves Theorems~\ref{thm:main-1}, \ref{thm:main-2}, and~\ref{thm:main-3}. Finally, Section~\ref{sec:lean} documents the complete $5$-module Lean~4.31.0 formalization, exact axiom audit, independent Python verification suite, and remaining open problems.
+
+\section{The Complete \texorpdfstring{$3 \times 3$}{3 x 3} Three-Outcome POVM Minor Polytope \texorpdfstring{$P_{\POVM}(3, 3)$}{P\_POVM(3, 3)}}
+\label{sec:polytope}
+
+We work with $0$-indexed $3 \times 3$ matrices ($i, j \in \{0, 1, 2\}$) throughout Sections~\ref{sec:polytope} and~\ref{sec:orbits}.
+
+\subsection{Translation reduction and the rank-\texorpdfstring{$20$}{20} moment system}
+Let $(A, B, C)$ be a $3 \times 3$ complex $3$-outcome POVM ($A, B, C \succeq 0$, $A + B + C = I_3$). For $(x_0, x_1, x_2) \in \C^3$ and $\beta = (\beta_0, \beta_1, \beta_2) \in \C^3$, set $x' := x_0 - x_2$, $y' := x_1 - x_2$, and $\beta'_j := \beta_j + x_2$. Since $C = I_3 - A - B$, we have
+\[
+  x_0 A + x_1 B + x_2 C + \diag(\beta) = x' A + y' B + \diag(\beta'),
+\]
+and for every coloring $c \in \{0, 1, 2\}^3$, writing $x'_{\mathrm{vec}} := (x', y', 0)$, we have $x_{c_j} + \beta_j = (x'_{\mathrm{vec}})_{c_j} + \beta'_j$ for each $j \in \{0, 1, 2\}$. Hence the $6$-variable identity~\eqref{eq:povm-k-3} for $k = 3$ is completely equivalent to the $5$-variable identity at $x_2 = 0$:
+\begin{equation}
+  \label{eq:povm3-elim2}
+  \det\bigl(x A + y B + \diag(\beta_0, \beta_1, \beta_2)\bigr)
+  = \sum_{c \in \{0, 1, 2\}^3} W(c) \prod_{j=0}^{2} \bigl(x_{c_j} + \beta_j\bigr),
+  \qquad (x_0, x_1, x_2) = (x, y, 0).
+\end{equation}
+
+Expanding both sides of~\eqref{eq:povm3-elim2} in the monomials of $(x, y, \beta_0, \beta_1, \beta_2)$ produces exactly $\sum_{s=0}^3 \binom{3}{s}(s + 1) = 1 + 6 + 9 + 4 = 20$ distinct monomials:
+\begin{itemize}[leftmargin=2em]
+  \item degree~$0$ in $(x, y)$ (index $r = 0$): $\beta_0 \beta_1 \beta_2$;
+  \item degree~$1$ ($r = 1, \dots, 6$): for $j = 0, 1, 2$, the pairs $(y, x)$ times $\prod_{l \neq j} \beta_l$;
+  \item degree~$2$ ($r = 7, \dots, 15$): for $(i, j) \in \{(0,1), (0,2), (1,2)\}$ with complement $\{l\}$, the triples $(y^2, x y, x^2)\beta_l$;
+  \item degree~$3$ ($r = 16, \dots, 19$): $y^3, x y^2, x^2 y, x^3$.
+\end{itemize}
+Because $A, B$ are Hermitian, all their principal minors and mixed discriminants are real. Let $v(A, B) \in \R^{20}$ be the vector of coefficients of the left-hand side of~\eqref{eq:povm3-elim2} in this exact order:
+\begin{align*}
+  v(A, B) = \bigl(&1,\; B_{00},\; A_{00},\; B_{11},\; A_{11},\; B_{22},\; A_{22}, \\
+  &\det B_{01},\; [AB]_{01},\; \det A_{01},\; \det B_{02},\; [AB]_{02},\; \det A_{02},\; \det B_{12},\; [AB]_{12},\; \det A_{12}, \\
+  &\det B,\; [B^2 A],\; [A^2 B],\; \det A\bigr)^\top,
+\end{align*}
+where for $2 \times 2$ matrices $[XY] := \tr(\adj(X) Y) = X_{00} Y_{11} + X_{11} Y_{00} - X_{01} Y_{10} - X_{10} Y_{01}$, $[XY]_{ij} := [X_{ij} Y_{ij}]$, and for $3 \times 3$ matrices $[X^2 Y] := \left.\frac{d}{dt}\right|_{t=0} \det(X + t Y) = \tr(\adj(X) Y)$. Ordering the $27$ colorings $c \in \{0, 1, 2\}^3$ lexicographically via $k(c) = 9 c_0 + 3 c_1 + c_2 \in \{0, \dots, 26\}$, equating monomial coefficients on both sides of~\eqref{eq:povm3-elim2} yields a linear system
+\begin{equation}
+  \label{eq:B2-system}
+  B_2 W = v(A, B), \qquad W \in \R_{\ge 0}^{27},
+\end{equation}
+where $B_2 \in \{0, 1\}^{20 \times 27}$ is the exact $0$--$1$ matrix whose $c$-th column records the $20$ monomial coefficients of $\prod_{j=0}^2 (x_{c_j} + \beta_j)$. Notice that row~$0$ of $B_2$ is the all-ones vector, so $B_2 W = v(A, B)$ automatically enforces $\sum_{c} W(c) = v_0(A, B) = 1$.
+
+\begin{definition}[The $3 \times 3$ three-outcome POVM minor polytope]
+  The \emph{$3 \times 3$ three-outcome POVM minor polytope} is the convex hull of the $27$ diagonal coloring moment vectors in the affine hyperplane $\{v \in \R^{20} : v_0 = 1\}$:
+  \[
+    P_{\POVM}(3, 3) := \conv_{\R}\bigl\{ (B_2)_{:, c} : c \in \{0, 1, 2\}^3 \bigr\} \subset \{v \in \R^{20} : v_0 = 1\}.
+  \]
+  Since $\rank(B_2) = 20$ and row~$0$ of $B_2$ is the all-ones vector, the homogeneous cone $\mathrm{cone}(B_2) \subset \R^{20}$ has dimension~$20$ while the normalized polytope $P_{\POVM}(3, 3)$ has affine dimension~$19$.
+\end{definition}
+
+Thus $\POVM(3, 3)$ holds for $(A, B, C)$ if and only if $v(A, B) \in P_{\POVM}(3, 3)$, i.e., system~\eqref{eq:B2-system} admits a nonnegative solution $W \in \R_{\ge 0}^{27}$.
+
+\subsection{Exact \texorpdfstring{$7$}{7}-step integer-cleared Fourier--Motzkin elimination and backward lifting}
+Direct exact rational row reduction shows $\rank(B_2) = 20$, leaving $27 - 20 = 7$ free parameters $t = (t_1, \dots, t_7) \in \R^7$. Solving for the $20$ pivot coordinates of $W$ in terms of $(v, t)$ produces an exact integer matrix $R_0 \in \Z^{27 \times 27}$ satisfying
+\begin{equation}
+  \label{eq:B2-R0}
+  B_2 R_0 = \begin{pmatrix} I_{20} & 0_{20 \times 7} \end{pmatrix}.
+\end{equation}
+Equation~\eqref{eq:B2-R0} alone guarantees that the first $20$ columns of $R_0$ form a right inverse of $B_2$ and the last $7$ columns lie in $\ker(B_2)$, which is all that backward FM lifting needs to establish sufficiency in Proposition~\ref{prop:fm94}(a). Moreover, the $7$ free-variable rows $\{7, 16, 19, 21, 22, 23, 25\}$ of $R_0$ equal $[0_{7 \times 20} \mid I_7]$ (hence $\rank(R_0) = 27$ and $\det(R_0) = 1$, verified over $\Z$ in \code{anc/verify\_all\_theorems.py}), so the last $7$ columns of $R_0$ are linearly independent and span the entire $7$-dimensional kernel $\ker(B_2)$. Consequently, $W := R_0 \binom{v}{t}$ parametrizes the full solution affine space $\{W \in \R^{27} : B_2 W = v\}$, and $W \ge 0$ is equivalent to the $27$ homogeneous linear inequalities $(R_0 \binom{v}{t})_c \ge 0$ ($c = 0, \dots, 26$).
+
+We eliminate $t_1, \dots, t_7$ sequentially in seven exact integer Fourier--Motzkin (FM) steps, generating intermediate integer inequality matrices $R_0, R_1, \dots, R_7$ with row lengths $27, 26, \dots, 20$, respectively. At step $s \in \{1, \dots, 7\}$, eliminating coordinate $\iota_s$ from $R_{s-1}$ produces all raw FM rows: every row $r \in R_{s-1}$ with $r_{\iota_s} = 0$ (dropping entry $\iota_s$), together with every positive-negative combination $(-r^-_{\iota_s}) \hat{r}^+ + r^+_{\iota_s} \hat{r}^-$ where $r^+_{\iota_s} > 0$, $r^-_{\iota_s} < 0$, and $\hat{r}$ omits coordinate $\iota_s$. After deduplicating primitive positive-integer rows, redundant rows are pruned and replaced by explicit nonnegative rational cone certificates stored in \code{anc/povm3\_exact\_fm\_certificate.json}. Remarkably, clearing denominators produces tiny pure-integer certificates across all seven steps: across all $1{,}448$ pruned inequalities, the maximum cleared denominator is $4$, the maximum positive integer weight is $3$, the maximum entry magnitude across all intermediate rows is $6$, and the average certificate length is $2.88$ terms (Table~\ref{tab:fm-steps}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Exact $7$-step integer-cleared Fourier--Motzkin elimination of the $19$-dimensional polytope $P_{\POVM}(3, 3)$ / $20$-dimensional cone $\mathrm{cone}(B_2)$ (zero floating-point arithmetic; backward lifting sufficiency verified by Lean~4.31.0 reflection in \code{FM94Certificate.lean}, and forward necessity plus exact rank-$19$ irredundancy verified over $\Q$ in \code{anc/\allowbreak verify\_\allowbreak all\_\allowbreak theorems.py}).}
+  \label{tab:fm-steps}
+  \footnotesize
+  \begin{tabular}{@{}ccrrrrr@{}}
+    \toprule
+    FM Step $s$ & Elim.\ index $\iota_s$ & Dim.\ after & Raw rows & Deduplicated & Kept rows ($|R_s|$) & Certified pruned \\
+    \midrule
+    0 & --- & 27 & 27 & 27 & 27 & 0 \\
+    1 & 20 & 26 & 30 & 30 & 30 & 0 \\
+    2 & 20 & 25 & 33 & 33 & 33 & 0 \\
+    3 & 20 & 24 & 47 & 47 & 43 & 4 \\
+    4 & 23 & 23 & 77 & 75 & 69 & 6 \\
+    5 & 21 & 22 & 248 & 248 & 87 & 161 \\
+    6 & 21 & 21 & 411 & 404 & 118 & 286 \\
+    7 & 20 & 20 & 1,117 & 1,085 & \textbf{94} & \textbf{991} \\
+    \midrule
+    Total & --- & --- & 1,963 (steps 1--7) & --- & \textbf{94 facets} & \textbf{1,448 certs} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{proposition}[Complete $94$-facet H-representation and constructive backward FM lifting]
+  \label{prop:fm94}
+  Let $R_7 \in \Z^{94 \times 20}$ be the final matrix of Table~\ref{tab:fm-steps}.
+  \begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+    \item \textup{(Exact characterization.)} A vector $v \in \R^{20}$ admits $W \in \R_{\ge 0}^{27}$ with $B_2 W = v$ if and only if $f \cdot v \ge 0$ for all $94$ rows $f \in R_7$. In particular, for $v_0 = 1$, $v \in P_{\POVM}(3, 3) \iff R_7 v \ge 0$.
+    \item \textup{(Irredundancy.)} Every entry of $R_7 B_2$ is nonnegative, and for every row $i \in \{0, \dots, 93\}$ of $R_7$, the submatrix of tight columns $\{c : (R_7 B_2)_{i, c} = 0\}$ of $B_2$ has exact rank $19$. Hence all $94$ inequalities define irredundant facets of the $20$-dimensional cone $\mathrm{cone}(B_2)$ (and of the $19$-dimensional polytope $P_{\POVM}(3, 3)$).
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  For the forward direction of (a), direct integer multiplication confirms $(R_7 B_2)_{i, c} \ge 0$ for all $i, c$; thus $B_2 W = v$ with $W \ge 0$ implies $R_7 v = (R_7 B_2) W \ge 0$.
+
+  For the converse (backward FM lifting), we lift one coordinate at a time from $s = 7$ down to $s = 1$. Suppose $x \in \R^{d_s}$ satisfies $r \cdot x \ge 0$ for every $r \in R_s$. Every raw FM row $u$ generated from $R_{s-1}$ at coordinate $\iota_s$ satisfies an explicit integer-cleared cone identity $d_u u = \sum_j c_{u, j} r_j$ with $d_u \in \Z_{>0}$, $c_{u, j} \in \Z_{\ge 0}$, and $r_j \in R_s$ (checked for all $1{,}963$ raw rows across steps~$1$--$7$ in \code{FM94Certificate.lean} via pure-integer balanced tree lookup without \code{native\_decide}). Hence $u \cdot x \ge 0$ for every raw FM row $u$. Define finite lists of real lower and upper bounds
+  \[
+    L := \left\{ -\frac{\hat{r}^+ \cdot x}{r^+_{\iota_s}} : r^+ \in R_{s-1},\; r^+_{\iota_s} > 0 \right\},
+    \qquad
+    U := \left\{ \frac{\hat{r}^- \cdot x}{-r^-_{\iota_s}} : r^- \in R_{s-1},\; r^-_{\iota_s} < 0 \right\}.
+  \]
+  For any $a \in L$ and $b \in U$, clearing the positive denominators $r^+_{\iota_s}$ and $-r^-_{\iota_s}$ shows $a \le b \iff ((-r^-_{\iota_s})\hat{r}^+ + r^+_{\iota_s}\hat{r}^-) \cdot x \ge 0$, which holds because the combined vector is a raw FM row. By the elementary real-line Helly lemma (choosing $t = \max L$ if $L \neq \emptyset$, $\min U$ if $L = \emptyset \neq U$, or $0$ otherwise), there exists $t \in \R$ with $a \le t \le b$ for all $a \in L, b \in U$. Inserting $t$ at coordinate $\iota_s$ produces $x' \in \R^{d_{s-1}}$ satisfying $r \cdot x' \ge 0$ for all $r \in R_{s-1}$. Iterating from $x^{(7)} = v$ down to $x^{(0)} \in \R^{27}$ (whose first $20$ coordinates remain $v$ since every $\iota_s \ge 20$) and setting $W := R_0 x^{(0)}$ gives $W \ge 0$ and, by~\eqref{eq:B2-R0}, $B_2 W = B_2 R_0 x^{(0)} = v$.
+
+  Part~(b) and the forward necessity check $(R_7 B_2)_{i, c} \ge 0$ of~(a) are verified by exact integer/rational arithmetic and symbolic rank computation over $\Q$ on all $94$ tight-column submatrices of $B_2$ in \code{anc/\allowbreak verify\_\allowbreak all\_\allowbreak theorems.py} (each having exact rank $19$, with tight vertex counts ranging from $19$ to $26$ out of $27$). Notice that the Lean~4.31.0 formalization (\code{FM94Certificate.lean}) formally verifies the backward lifting sufficiency of~(a) (\code{exists\_\allowbreak weights\_\allowbreak of\_\allowbreak facets94}), which is the exact direction needed to construct nonnegative weights in Theorems~\ref{thm:main-5}(A)--(B), whereas the $94$ exact rank-$19$ irredundancy computations are verified in exact $\Q$-arithmetic in Python rather than inside Lean.
+\end{proof}
+
+\subsection{\texorpdfstring{$S_3 \times S_3$}{S3 x S3} equivariance and reduction to \texorpdfstring{$10$}{10} orbit representatives}
+The symmetry group $G := S_3(\text{colors } \{A, B, C\}) \times S_3(\text{positions } \{0, 1, 2\})$ of order $36$ acts naturally on $3 \times 3$ POVMs $(A, B, C)$: the four involutive generators are
+\begin{align*}
+  g_0 &: (A, B, C) \mapsto (B, A, C), &
+  g_1 &: (A, B, C) \mapsto (A, C, B), \\
+  g_2 &: (A, B, C) \mapsto (P_{01} A P_{01}, P_{01} B P_{01}, P_{01} C P_{01}), &
+  g_3 &: (A, B, C) \mapsto (P_{12} A P_{12}, P_{12} B P_{12}, P_{12} C P_{12}),
+\end{align*}
+where $P_{01}, P_{12}$ are the coordinate-transposition permutation matrices. Because permuting $(A, B, C)$ or simultaneously conjugating by a coordinate permutation permutes the $27$ coloring terms in~\eqref{eq:povm-k-3}, each generator $g \in \{g_0, g_1, g_2, g_3\}$ acts as an exact invertible integer linear operator $T_g \in \mathrm{GL}_{20}(\Z)$ on the moment map:
+\begin{equation}
+  \label{eq:equivariance}
+  v\bigl(g \cdot (A, B, C)\bigr) = T_g\, v(A, B)
+  \qquad \text{for every } 3 \times 3 \text{ POVM } (A, B, C).
+\end{equation}
+(For $g_0, g_2, g_3$, $T_g$ is a permutation matrix; for $g_1$, $T_{g_1}$ encodes the exact linear substitution $C = I_3 - A - B$ on the $20$ minors and mixed discriminants.)
+
+\begin{proposition}[$10$-orbit reduction of all $94$ facets]
+  \label{prop:10-orbits}
+  Under the dual action $f \mapsto T_g^\top f$ of $S_3 \times S_3$, the $94$ rows of $R_7$ partition into exactly $10$ orbits of sizes
+  \[
+    (3,\; 9,\; 6,\; 9,\; 18,\; 9,\; 9,\; 1,\; 18,\; 12), \qquad \sum = 94,
+  \]
+  represented by rows $\#0, \#3, \#8, \#9, \#15, \#24, \#27, \#53, \#34, \#72$ of $R_7$ (Table~\ref{tab:10-orbits}). Consequently, if the $10$ representative inequalities $F_1, \dots, F_{10} \ge 0$ hold for every $3 \times 3$ complex PSD POVM $(A, B, C)$, then $R_7 v(A, B) \ge 0$ holds for every $3 \times 3$ complex PSD POVM $(A, B, C)$.
+\end{proposition}
+
+\begin{proof}
+  Explicit generator words $w_i \in \{g_0, g_1, g_2, g_3\}^*$ mapping one of the $10$ representative rows of $R_7$ onto each row $f_i \in R_7$ ($i = 0, \dots, 93$) are verified by exact integer matrix-vector multiplication (\code{POVM3.\allowbreak FM94.\allowbreak all94\_\allowbreak facets\_\allowbreak in\_\allowbreak 10\_\allowbreak orbits} in \code{FM94Certificate.lean}). By~\eqref{eq:equivariance}, $(T_g^\top f) \cdot v(P) = f \cdot (T_g v(P)) = f \cdot v(g \cdot P)$, so nonnegativity of the $10$ representatives on the $G$-invariant class of $3 \times 3$ complex POVMs implies nonnegativity of all $94$ facets (\code{POVM3.\allowbreak FM94.\allowbreak all94\_\allowbreak of\_\allowbreak 10\_\allowbreak orbits}).
+\end{proof}
+
+\section{Elementary Analytic Proofs of All 10 Orbit Inequalities and Theorem~\ref{thm:main-5}(A)}
+\label{sec:orbits}
+
+We write $\Psi^{(k)}(X) := X_{kk} - \det(X_{i_0 k}) - \det(X_{i_1 k}) + \det(X)$ for $k \in \{0, 1, 2\}$ and $\{i_0, i_1\} = \{0, 1, 2\} \setminus \{k\}$, and $[XYZ] := \frac{\partial^3}{\partial s_1 \partial s_2 \partial s_3}\det(s_1 X + s_2 Y + s_3 Z)$. Table~\ref{tab:10-orbits} displays the exact mixed-discriminant formulas of all $10$ orbit representatives (verified symbolically to equal the corresponding rows of $R_7$ with scale~$1$ on arbitrary symbolic $3 \times 3$ matrices satisfying $A + B + C = I_3$).
+
+\begin{table}[htbp]
+  \centering
+  \caption{The $10$ canonical $S_3 \times S_3$ orbit representatives of the $94$ irredundant facets of $P_{\POVM}(3, 3)$.}
+  \label{tab:10-orbits}
+  \footnotesize
+  \begin{tabular}{@{}rcccl@{}}
+    \toprule
+    Orbit & Size & Tight & $R_7$ idx & Representative Inequality $F_k(A, B, C) \ge 0$ \\
+    \midrule
+    \#1  &  3 & 26/27 &  \#0 & $\det(A) \ge 0$ \\
+    \#2  &  9 & 25/27 &  \#3 & $\det(A_{01}) - \det(A) \ge 0$ \\
+    \#3  &  6 & 24/27 &  \#8 & $[A^2 B] \ge 0$ \\
+    \#4  &  9 & 23/27 &  \#9 & $\Psi^{(2)}(C) = C_{22} - \det(C_{02}) - \det(C_{12}) + \det(C) \ge 0$ \\
+    \#5  & 18 & 22/27 & \#15 & $\det(B_{02}) + [AB]_{02} - \det(B) - [B^2 A] \ge 0$ \\
+    \#6  &  9 & 21/27 & \#24 & $[BC]_{02} + [BC]_{12} - [B^2 C] - [C^2 B] \ge 0$ \\
+    \#7  &  9 & 21/27 & \#27 & $[AB]_{02} \ge 0$ \\
+    \#8  &  1 & 21/27 & \#53 & $[ABC] \ge 0$ \\
+    \#9  & 18 & 20/27 & \#34 & $\Psi^{(0)}(B) + [BC]_{12} - [C^2 B] \ge 0$ \\
+    \#10 & 12 & 19/27 & \#72 & $\Psi^{(0)}(C) + \det(B_{01}) + [BC]_{01} + [BC]_{12} - \det(B) - 2[B^2 C] - [C^2 B] \ge 0$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Strict interior perturbation and singular boundary closure}
+Given any $3 \times 3$ complex PSD POVM $(A, B, C)$ (possibly singular, rank-deficient, or with zero diagonal entries), define for every $\varepsilon \in (0, 1)$ the strictly interior perturbed triple
+\begin{equation}
+  \label{eq:perturb}
+  A_\varepsilon := (1 - \varepsilon) A + \frac{\varepsilon}{3} I_3, \qquad
+  B_\varepsilon := (1 - \varepsilon) B + \frac{\varepsilon}{3} I_3, \qquad
+  C_\varepsilon := (1 - \varepsilon) C + \frac{\varepsilon}{3} I_3.
+\end{equation}
+Clearly $A_\varepsilon + B_\varepsilon + C_\varepsilon = I_3$ and $\frac{\varepsilon}{3} I_3 \preceq A_\varepsilon, B_\varepsilon, C_\varepsilon \preceq (1 - \frac{2\varepsilon}{3}) I_3$, so $A_\varepsilon, B_\varepsilon, C_\varepsilon \succ 0$ are strictly positive definite, every diagonal entry lies in $(0, 1)$, every $2 \times 2$ principal submatrix is strictly positive definite, and every $2 \times 2$ Schur complement is strictly positive definite. Since each $F_k(A_\varepsilon, B_\varepsilon, C_\varepsilon)$ is a polynomial in $\varepsilon$ (hence continuous at $\varepsilon = 0$), proving $F_k(A, B, C) \ge 0$ for all \emph{strictly positive definite} POVMs ($A, B, C \succ 0$, $A + B + C = I_3$) immediately transfers $F_k \ge 0$ to all singular and boundary POVMs by taking $\varepsilon \to 0^+$.
+
+\subsection{Three exact \texorpdfstring{$2 \times 2$}{2 x 2} algebraic identities}
+The following elementary $2 \times 2$ polynomial identities completely eliminate Hermitian matrix square roots, continuous functional calculus, and matrix-inversion antitonicity from our proofs of Orbits~\#5, \#9, and~\#10. For $x, y \in \C^2$, write $\det(x, y) := x_0 y_1 - x_1 y_0$ and $e_0 := (1, 0)^\top$.
+
+\begin{lemma}[Three exact $2 \times 2$ algebraic identities]
+  \label{lem:three-ids}
+  \leavevmode
+  \begin{enumerate}[label=\textup{\textbf{(ID\arabic*)}},leftmargin=3.2em]
+    \item For all $A, B \in M_2(\C)$,
+    \begin{align*}
+      [B A]\, B - \det(B)\, A &= B \adj(A) B, \\
+      [B A]\, \adj(B) - \adj(B) A \adj(B) &= \det(B)\,\adj(A).
+    \end{align*}
+    \item For every Hermitian $M \in M_2(\C)$ and all $v_1, p, q \in \C^2$,
+    \[
+      (v_1^* M v_1)\bigl(p^* \adj(M) q\bigr)
+      = \det(M)\,(p^* v_1)(v_1^* q)
+        + \overline{\det(M v_1, p)}\,\det(M v_1, q).
+    \]
+    \item For all Hermitian $M, S_A \in M_2(\C)$, setting $N_B := M + S_A$, $v_1 := \adj(N_B) e_0$, and $v_S := \adj(S_A) e_0$,
+    \[
+      v_1^* M v_1 - \det(M)\,(N_B)_{11}
+      = \det(M)\,(S_A)_{11} + v_S^* M v_S.
+    \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  Every identity is a finite polynomial identity in the four matrix entries and two vector entries (using $M_{10} = \overline{M_{01}}$, $M_{ii} \in \R$, and likewise for $S_A$), verified directly by entrywise expansion (and formally closed by \code{ring} in \code{OrbitProofs.lean}, \code{critic\_id1}, \code{critic\_id1\_adj}, \code{critic\_id2}, \code{critic\_id3}).
+\end{proof}
+
+\subsection{Proofs of Orbits \#1--\#9}
+Assume $A, B, C \succ 0$ with $A + B + C = I_3$. Note first that any $H \succ 0$ in $M_3(\C)$ admits an explicit rational $LDL^*$ decomposition $H = \sum_{k=0}^2 d_k u_k u_k^*$ with $d_k > 0$ (via $1 \times 1$ Schur complement at index~$0$ followed by $1 \times 1$ Schur complement of the resulting $2 \times 2$ block; see \code{posDef3\_ldl} in \code{OrbitProofs.lean}). Also, for any $2 \times 2$ Hermitian $X \succ 0$, $\adj(X) \succ 0$, and for $0 \preceq X \preceq Y$ in $M_2(\C)$ we have $\det(X) \le \det(Y)$ since $\det(X + E) = \det(X) + [X E] + \det(E) \ge \det(X)$ whenever $X, E \succeq 0$.
+
+\begin{proof}[Proof of Orbits \#1, \#3, \#7, \#8]
+  Orbit~\#1: $\det(A) = A_{00}\det(S_A^{(0)}) > 0$. Orbit~\#7: writing $A_{02}, B_{02} \succ 0$ as positive sums of rank-$1$ terms and noting $[u u^*,\, v v^*] = |\det(u, v)|^2 \ge 0$ gives $[AB]_{02} \ge 0$. Orbits~\#3 and~\#8: by multilinearity of $[X^2 Y]$ and $[X Y Z]$ and the $3$-term $LDL^*$ decompositions of $A, B, C \succ 0$, $[A^2 B]$ and $[ABC]$ expand as positive linear combinations of squared moduli $|\det[u_i, u_j, w]|^2 \ge 0$, hence $[A^2 B] \ge 0$ and $[ABC] \ge 0$.
+\end{proof}
+
+\begin{proof}[Proof of Orbit \#2 (size $9$)]
+  Let $u := (A_{02}, A_{12})^\top \in \C^2$. Expanding $\det(A) = \det(A_{01}) A_{22} - u^* \adj(A_{01}) u$ and using $A_{22} = 1 - B_{22} - C_{22} < 1$ and $u^* \adj(A_{01}) u \ge 0$ gives
+  \[
+    \det(A_{01}) - \det(A) = \det(A_{01})(1 - A_{22}) + u^* \adj(A_{01}) u > 0. \qedhere
+  \]
+\end{proof}
+
+\begin{proof}[Proof of Orbit \#4 (size $9$)]
+  Let $c := C_{22} > 0$, $v := (C_{02}, C_{12})^\top$, and let $S_C^{(2)} := C_{01} - c^{-1} v v^* \succ 0$ be the $1 \times 1$ Schur complement at index~$2$. Expanding $\det(C_{02}) = c (S_C^{(2)})_{00}$, $\det(C_{12}) = c (S_C^{(2)})_{11}$, and $\det(C) = c \det(S_C^{(2)})$ gives
+  \begin{equation}
+    \label{eq:Psi-schur}
+    \Psi^{(2)}(C) = c \det\bigl(I_2 - S_C^{(2)}\bigr).
+  \end{equation}
+  Since $I_2 - S_C^{(2)} = A_{01} + B_{01} + c^{-1} v v^* \succeq 0$, we obtain $\Psi^{(2)}(C) \ge 0$. (Identically, $\Psi^{(0)}(X) = X_{00} \det(I_2 - S_X^{(0)})$ for any $X \succ 0$.)
+\end{proof}
+
+\begin{proof}[Proof of Orbit \#5 (size $18$)]
+  Set $B_2 := B_{02} \succ 0$, $A_2 := A_{02} \succ 0$, $d := \det(B_2) > 0$, $t := [B_2 A_2] > 0$, $u := (B_{01}, B_{21})^\top \in \C^2$, and $z := \adj(B_2) u \in \C^2$. Form the two vectors in $\C^3$ (keeping the original index order $(0, 1, 2)$):
+  \[
+    \tilde{z} := (-z_0,\; d,\; -z_1)^\top, \qquad v_{\mathrm{aux}} := (z_0,\; t,\; z_1)^\top.
+  \]
+  Direct $3 \times 3$ Hermitian expansion verifies the exact identities
+  \begin{align}
+    d\, F_5(A, B) &= (d + t)\bigl(d(1 - B_{11}) + u^* \adj(B_2) u\bigr) - \tilde{z}^* A \tilde{z}, \label{eq:orb5-1} \\
+    t\, (\tilde{z}^* A \tilde{z}) + d\, (v_{\mathrm{aux}}^* A v_{\mathrm{aux}})
+      &= (d + t)\bigl(t d\, A_{11} + z^* A_2 z\bigr). \label{eq:orb5-2}
+  \end{align}
+  Because $B_2 z = B_2 \adj(B_2) u = d u$ and $z^* u = u^* \adj(B_2) u$, evaluating Lemma~\ref{lem:three-ids}(ID1) for $(A_2, B_2)$ at $z$ gives
+  \[
+    d\bigl(t(u^* \adj(B_2) u) - z^* A_2 z\bigr)
+    = z^* (t B_2 - d A_2) z
+    = (B_2 z)^* \adj(A_2) (B_2 z) \ge 0,
+  \]
+  so $z^* A_2 z \le t (u^* \adj(B_2) u)$. Since $v_{\mathrm{aux}}^* A v_{\mathrm{aux}} \ge 0$ and $A_{11} \le 1 - B_{11}$, \eqref{eq:orb5-2} gives
+  \[
+    t(\tilde{z}^* A \tilde{z}) \le (d + t)\bigl(t d(1 - B_{11}) + t(u^* \adj(B_2) u)\bigr).
+  \]
+  Dividing by $t > 0$ and substituting into~\eqref{eq:orb5-1} yields $d\, F_5(A, B) \ge 0$, hence $F_5(A, B) \ge 0$.
+\end{proof}
+
+\begin{proof}[Proof of Orbit \#6 (size $9$)]
+  Since $(B + C)_{22} = B_{22} + C_{22}$, direct expansion gives
+  \[
+    F_6(B, C) = [BC]_{02} + [BC]_{12} - [B^2 C] - [C^2 B] = \Psi^{(2)}(B) + \Psi^{(2)}(C) - \Psi^{(2)}(B + C).
+  \]
+  Write $b := B_{22} > 0$, $c := C_{22} > 0$, $u := (B_{02}, B_{12})^\top$, $v := (C_{02}, C_{12})^\top$, and let $S_B, S_C, S_{B+C}$ be the $1 \times 1$ Schur complements at index~$2$. By the Schur-complement superadditivity identity,
+  \[
+    S_{B+C} - (S_B + S_C)
+    = \frac{1}{b} u u^* + \frac{1}{c} v v^* - \frac{1}{b + c}(u + v)(u + v)^*
+    = \frac{1}{b c (b + c)}(c u - b v)(c u - b v)^* \succeq 0.
+  \]
+  Set $M := I_2 - S_B - S_C$. Since $I_2 - S_{B+C} = A_{01} + (b + c)^{-1}(u + v)(u + v)^* \succeq 0$, we have $0 \preceq I_2 - S_{B+C} \preceq M$, while $I_2 - S_B = M + S_C \succeq M$ and $I_2 - S_C = M + S_B \succeq M$. By~\eqref{eq:Psi-schur} and $2 \times 2$ Loewner determinant monotonicity,
+  \[
+    \Psi^{(2)}(B) + \Psi^{(2)}(C)
+    = b \det(M + S_C) + c \det(M + S_B)
+    \ge (b + c)\det(M)
+    \ge (b + c)\det(I_2 - S_{B+C})
+    = \Psi^{(2)}(B + C). \qedhere
+  \]
+\end{proof}
+
+\begin{proof}[Proof of Orbit \#9 (size $18$)]
+  Partition index~$0$ from $\{1, 2\}$, writing $a_0 := A_{00}$, $b_0 := B_{00}$, $c_0 := C_{00}$ ($a_0 + b_0 + c_0 = 1$), $w := (A_{10}, A_{20})^\top$, $u := (B_{10}, B_{20})^\top$, $v := (C_{10}, C_{20})^\top$ (so $w = -(u + v)$), $B_2 := B_{12} \succ 0$, $C_2 := C_{12} \succ 0$, $d_B := \det(B_2) > 0$, $d_C := \det(C_2) > 0$, and $t := [C_2 B_2] \ge 0$. Define the nonnegative real forms
+  \[
+    X := w^* \adj(C_2) w, \qquad Y := u^* \adj(C_2) u, \qquad Z := v^* \adj(C_2) v.
+  \]
+  \begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+    \item Let $S_A := A_{12} - a_0^{-1} w w^* \succ 0$ and $S_B := B_{12} - b_0^{-1} u u^* \succ 0$. Since $I_2 - S_B = S_A + C_2 + b_0^{-1} u u^* + a_0^{-1} w w^* \succeq C_2 + E$ where $E := b_0^{-1} u u^* + a_0^{-1} w w^* \succeq 0$, expanding $\det(C_2 + E) \ge d_C + [C_2 E]$ gives
+    \[
+      \Psi^{(0)}(B) = b_0 \det(I_2 - S_B) \ge b_0 d_C + Y + \frac{b_0}{a_0} X.
+    \]
+    \item Direct $3 \times 3$ Hermitian expansion (using $1 - c_0 = a_0 + b_0$) yields
+    \[
+      [BC]_{12} - [C^2 B]
+      = t(a_0 + b_0) - b_0 d_C + 2\operatorname{Re}\bigl(u^* \adj(C_2) v\bigr) + v^* \adj(B_2) v.
+    \]
+    \item Because $B \succ 0$, $0 < \det(B) = b_0 d_B - u^* \adj(B_2) u$, so $u^* \adj(B_2) u \le b_0 d_B$. Evaluating the second identity of Lemma~\ref{lem:three-ids}(ID1) for $(C_2, B_2)$ at $u$ gives
+    \[
+      t\bigl(u^* \adj(B_2) u\bigr) - d_B Y = \bigl(\adj(B_2) u\bigr)^* C_2 \bigl(\adj(B_2) u\bigr) \ge 0
+      \implies d_B Y \le t(b_0 d_B) \implies Y \le b_0 t.
+    \]
+    \item Since $w = -(u + v)$, expanding $X = (u + v)^* \adj(C_2) (u + v)$ yields $Y + 2\operatorname{Re}(u^* \adj(C_2) v) = X - Z$, while applying Cauchy--Schwarz to the positive definite form $\adj(C_2)$ on $v = -(w + u)$ gives $Z \le (\sqrt{X} + \sqrt{Y})^2 = X + Y + 2\sqrt{XY}$.
+  \end{enumerate}
+  Adding~(1) and~(2) cancels $b_0 d_C$ identically and gives
+  \[
+    F_9(B, C) \ge \left(\frac{b_0}{a_0} X + a_0 t\right) + b_0 t + (X - Z) + v^* \adj(B_2) v.
+  \]
+  By AM--GM and $Y \le b_0 t$, we have $\frac{b_0}{a_0} X + a_0 t \ge 2\sqrt{b_0 t X} \ge 2\sqrt{XY}$ and $b_0 t \ge Y$, so the first three terms sum to at least $X + Y + 2\sqrt{XY} - Z \ge 0$. Since $v^* \adj(B_2) v \ge 0$, we obtain $F_9(B, C) \ge 0$.
+\end{proof}
+
+\subsection{Complete square-root-free proof of Crown-Jewel Orbit \#10}
+Orbit~\#10 (size $12$, tight on $19/27$ vertices) is represented by
+\[
+  F_{10}(A, B, C)
+  := \Psi^{(0)}(C) + \det(B_{01}) + [BC]_{01} + [BC]_{12} - \det(B) - 2[B^2 C] - [C^2 B] \ge 0.
+\]
+We keep the $0$-indexed convention on the $2 \times 2$ block $\{1, 2\}$, so standard basis vectors are $e_0 = (1, 0)^\top$ and $e_1 = (0, 1)^\top$, and a vector $p = (p_0, p_1)^\top \in \C^2$ has second coordinate $p_1 = e_1^* p$.
+
+\begin{proof}[Proof of Orbit \#10 (size $12$)]
+  Assume $A, B, C \succ 0$ with $A + B + C = I_3$. Separate index~$0$ from $\{1, 2\}$ as in Orbit~\#9, and define the three strictly positive definite $2 \times 2$ Schur complements
+  \[
+    S_A := A_{12} - \frac{1}{a_0} w w^* \succ 0, \qquad
+    S_B := B_{12} - \frac{1}{b_0} u u^* \succ 0, \qquad
+    S_C := C_{12} - \frac{1}{c_0} v v^* \succ 0.
+  \]
+  Set $s := b_0 + c_0 = 1 - a_0 > 0$, $d := c_0 u - b_0 v \in \C^2$, and define the normalized vectors and rank-$1$ PSD matrices
+  \[
+    p := \frac{w}{\sqrt{a_0 s}}, \qquad q := \frac{d}{\sqrt{b_0 c_0 s}}, \qquad
+    W := p p^* \succeq 0, \qquad D := q q^* \succeq 0.
+  \]
+  Since $w = -(u + v)$, we have $u = \frac{-b_0 w + d}{s}$, $v = \frac{-c_0 w - d}{s}$, and $\frac{1}{b_0} u u^* + \frac{1}{c_0} v v^* = \frac{1}{s} w w^* + \frac{1}{b_0 c_0 s} d d^*$; using $\frac{1}{a_0} + \frac{1}{s} = \frac{1}{a_0 s}$, the identity $A_{12} + B_{12} + C_{12} = I_2$ becomes the exact $5$-part decomposition
+  \begin{equation}
+    \label{eq:orb10-5part}
+    S_A + S_B + S_C + W + D = I_2.
+  \end{equation}
+  Define $P := S_A + W$, $X := S_B + D$, and $M := S_C + W + D = I_2 - S_A - S_B \succ 0$.
+
+  \emph{Step 1 (Exact Schur decomposition and elimination of $S_C$ and $|\det(p, q)|^2$).}
+  Using the block-Schur formula $\det(B + t C) = (b_0 + t c_0)\det(S_B + t S_C) + \frac{t}{b_0 c_0} d^* \adj(S_B + t S_C) d$ to expand $[B^2 C]$ and $[C^2 B]$, together with the exact $2 \times 2$ identities for $S_C = M - p p^* - q q^*$,
+  \begin{gather*}
+    p^* \adj(S_C) p = p^* \adj(M) p - |\det(p, q)|^2, \qquad
+    q^* \adj(S_C) q = q^* \adj(M) q - |\det(p, q)|^2, \\
+    p^* \adj(S_C) q = p^* \adj(M) q,
+  \end{gather*}
+  the $|\det(p, q)|^2$ terms in the remainder cancel identically via $a_0 - \frac{a_0 b_0}{s} - \frac{a_0 c_0}{s} = 0$, leaving the exact algebraic identity (verified symbolically in \code{anc/verify\_all\_theorems.py} and proved in \code{orbit10\_strict} of \code{OrbitProofs.lean}):
+  \begin{equation}
+    \label{eq:orb10-decomp}
+    F_{10}(A, B, C) = \mathrm{sq}_B + E_6 + \mathrm{Rem}_{\mathrm{core}},
+  \end{equation}
+  where, setting $z_B := \sqrt{c_0}\, p + \sqrt{a_0 b_0}\, q \in \C^2$:
+  \begin{align*}
+    \mathrm{sq}_B &:= \frac{1}{s}\, z_B^* \adj(S_B) z_B \ge 0, \\
+    E_6 &:= c_0\Bigl(\det(S_A) + [S_A(S_B + W + D)] + |\det(p, q)|^2\Bigr) + a_0 [S_B S_C] \ge 0, \\
+    \mathrm{Rem}_{\mathrm{core}} &:= b_0(P_{11} - \det P) + c_0(X_{00} - \det X) \\
+    &\qquad + \frac{a_0 b_0}{s}\, p^* \adj(M) p
+      + \frac{a_0 c_0}{s}\, q^* \adj(M) q
+      - \frac{2\sqrt{a_0 b_0 c_0}}{s}\operatorname{Re}\bigl(p^* \adj(M) q\bigr).
+  \end{align*}
+  Since $\mathrm{sq}_B \ge 0$ and $E_6 \ge 0$, it remains to prove $\mathrm{Rem}_{\mathrm{core}} \ge 0$.
+
+  \emph{Step 2 (Two-square reduction via Lemma~\ref{lem:three-ids}(ID2)).}
+  Define $N_A := I_2 - S_A = M + S_B \succ 0$ and $N_B := I_2 - S_B = M + S_A \succ 0$ (both $\prec I_2$). Let $v_1 := \adj(N_B) e_0 = ((N_B)_{11}, -(N_B)_{10})^\top \neq 0$, so $\Delta := v_1^* M v_1 > 0$ and $d_M := \det(M) > 0$. Introduce the four complex scalars
+  \[
+    \alpha_p := v_1^* p, \qquad \alpha_q := v_1^* q, \qquad
+    \beta_p := \det(M v_1, p), \qquad \beta_q := \det(M v_1, q).
+  \]
+  By Lemma~\ref{lem:three-ids}(ID2),
+  \begin{gather*}
+    \Delta\bigl(p^* \adj(M) p\bigr) = d_M |\alpha_p|^2 + |\beta_p|^2, \qquad
+    \Delta\bigl(q^* \adj(M) q\bigr) = d_M |\alpha_q|^2 + |\beta_q|^2, \\
+    \Delta \operatorname{Re}\bigl(p^* \adj(M) q\bigr)
+    = d_M \operatorname{Re}(\overline{\alpha_p}\alpha_q) + \operatorname{Re}(\overline{\beta_p}\beta_q).
+  \end{gather*}
+  Multiplying $\mathrm{Rem}_{\mathrm{core}}$ by $s \Delta > 0$ and using $s b_0 + a_0 b_0 = b_0$ and $s c_0 + a_0 c_0 = c_0$ gives the exact identity
+  \begin{equation}
+    \label{eq:orb10-2sq}
+    \begin{aligned}
+      s \Delta \cdot \mathrm{Rem}_{\mathrm{core}}
+      &= d_M \bigl|\sqrt{a_0 b_0}\,\alpha_p - \sqrt{c_0}\,\alpha_q\bigr|^2
+        + \bigl|\sqrt{b_0}\,\beta_p - \sqrt{a_0 c_0}\,\beta_q\bigr|^2 \\
+      &\quad + s b_0\bigl(\Delta(P_{11} - \det P) - |\beta_p|^2\bigr)
+        + s c_0\bigl(\Delta(X_{00} - \det X) - d_M |\alpha_q|^2\bigr).
+    \end{aligned}
+  \end{equation}
+  Thus $\mathrm{Rem}_{\mathrm{core}} \ge 0$ follows once we establish the two inequalities
+  \[
+    \text{(I)}\quad |\beta_p|^2 \le \Delta\,(P_{11} - \det P),
+    \qquad
+    \text{(II)}\quad d_M\, |\alpha_q|^2 \le \Delta\,(X_{00} - \det X).
+  \]
+
+  \emph{Step 3 (Proof of $\Delta \ge d_M (N_B)_{11}$ and Inequality~(II)).}
+  Since $N_B = M + S_A$ with $M, S_A \succ 0$, Lemma~\ref{lem:three-ids}(ID3) immediately yields
+  \begin{equation}
+    \label{eq:denom-ge}
+    \Delta - d_M (N_B)_{11} = d_M (S_A)_{11} + v_S^* M v_S \ge 0,
+    \qquad v_S := \adj(S_A) e_0.
+  \end{equation}
+  Because $X = S_B + q q^* = I_2 - N_B + q q^*$, direct $2 \times 2$ entrywise expansion (\code{orbit10\_X\_identity}) gives
+  \[
+    (N_B)_{11}\bigl(X_{00} - \det X\bigr)
+    = \bigl((N_B)_{11} - \det N_B\bigr)\bigl((N_B)_{11} - |q_1|^2\bigr) + |\alpha_q|^2.
+  \]
+  Since $0 \prec N_B \prec I_2$, we have $(N_B)_{11} - \det N_B = (N_B)_{11}(1 - (N_B)_{00}) + |(N_B)_{01}|^2 \ge 0$; since $N_B - q q^* = S_A + S_C + p p^* \succeq 0$, we have $(N_B)_{11} - |q_1|^2 \ge 0$. Hence $|\alpha_q|^2 \le (N_B)_{11}(X_{00} - \det X)$ (in particular $X_{00} - \det X \ge 0$). Multiplying by $d_M > 0$ and applying~\eqref{eq:denom-ge} yields $d_M |\alpha_q|^2 \le d_M (N_B)_{11}(X_{00} - \det X) \le \Delta(X_{00} - \det X)$, proving~(II).
+
+  \emph{Step 4 (Proof of Inequality~(I)).}
+  Since $M - p p^* = S_C + q q^* \succeq 0$, $0 \le \det(M - p p^*) = d_M - p^* \adj(M) p$, so $p^* \adj(M) p \le d_M$. Next, $I_2 - P = N_A - p p^*$ gives
+  \[
+    P_{11} - \det P
+    = (I_2 - P)_{00} - \det(I_2 - P)
+    = \bigl((N_A)_{00} - \det N_A\bigr) + p^*\bigl(\adj(N_A) - E_{00} - \adj(M)\bigr) p + p^* \adj(M) p,
+  \]
+  where $E_{00} := e_0 e_0^*$ and $(N_A)_{00} - \det N_A \ge 0$ (since $0 \prec N_A \prec I_2$). Substituting $|\beta_p|^2 = \Delta(p^* \adj(M) p) - d_M |\alpha_p|^2$ cancels $\Delta(p^* \adj(M) p)$, and replacing $d_M$ in the nonnegative first term by $p^* \adj(M) p \le d_M$ gives
+  \begin{align*}
+    (N_B)_{11} d_M\bigl(\Delta(P_{11} - \det P) - |\beta_p|^2\bigr)
+    &\ge (N_B)_{11}\Delta\Bigl[\bigl((N_A)_{00} - \det N_A\bigr)\bigl(p^* \adj(M) p\bigr) \\
+    &\qquad + d_M\, p^*\bigl(\adj(N_A) - E_{00} - \adj(M)\bigr) p\Bigr]
+      + (N_B)_{11} d_M^2 |\alpha_p|^2.
+  \end{align*}
+  Using $S_A = N_B - M$ and $N_A = I_2 - S_A$, direct $2 \times 2$ polynomial expansion (\code{orbit10\_K\_identity} in \code{OrbitProofs.lean}) shows that the right-hand side equals
+  \[
+    \Delta\bigl((N_B)_{11} - \det N_B\bigr)\Bigl((S_A)_{11}\, p^* \adj(M) p + d_M |p_1|^2\Bigr)
+    + \bigl(\Delta - (N_B)_{11} d_M\bigr)|\beta_p|^2.
+  \]
+  Every factor is nonnegative (by~\eqref{eq:denom-ge}, $(N_B)_{11} \ge \det N_B$, $(S_A)_{11} > 0$, and $\adj(M) \succ 0$). Dividing by $(N_B)_{11} d_M > 0$ gives $|\beta_p|^2 \le \Delta(P_{11} - \det P)$, proving~(I). Thus $\mathrm{Rem}_{\mathrm{core}} \ge 0$ by~\eqref{eq:orb10-2sq}, completing Orbit~\#10.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-5}(A)]
+  By the perturbation~\eqref{eq:perturb} and continuity as $\varepsilon \to 0^+$, all $10$ orbit representative inequalities hold on every $3 \times 3$ complex PSD POVM $(A, B, C)$ (\code{POVM3.orbitRep\_nonneg}). By Proposition~\ref{prop:10-orbits}, $R_7 v(A, B) \ge 0$, so Proposition~\ref{prop:fm94}(a) yields $W \in \R_{\ge 0}^{27}$ with $B_2 W = v(A, B)$ and $\sum_c W(c) = 1$ (\code{POVM3.povm3\_exists\_weights}, \code{POVM3.povm3\_convex\_hull}). Reversing the translation shift $x' = x_0 - x_2$, $y' = x_1 - x_2$, $\beta'_j = \beta_j + x_2$ establishes~\eqref{eq:povm-k-3} for $k = 3$ (\code{POVM3.povm3\_poly\_identity}).
+
+  Finally, for any $k \le 3$ and any $k \times k$ $3$-outcome POVM $(A_0, A_1, A_2)$, pad into $M_3(\C)$ by setting $\tilde{A}_0 := A_0 \oplus I_{3-k}$ and $\tilde{A}_a := A_a \oplus 0_{3-k}$ for $a \in \{1, 2\}$. Then $(\tilde{A}_0, \tilde{A}_1, \tilde{A}_2)$ is a $3 \times 3$ POVM, so $\POVM(3, 3)$ yields weights $\tilde{W}$ on $\{0, 1, 2\}^3$. For each padded slot $j_0 > k$, specializing to $x = (0, 1, 1)$ and $\tilde{\beta}_j = \mathbf{1}[j \neq j_0]$ makes row $j_0$ vanish (hence $\det = 0$), forcing $\tilde{W}(\tilde{c}) = 0$ whenever $\tilde{c}_{j_0} \neq 0$. Evaluating~\eqref{eq:povm-k-3} at $x = (x_0, x_1, x_2)$ and $\tilde{\beta} = (\beta_1, \dots, \beta_k, 1 - x_0, \dots, 1 - x_0)$ therefore leaves only colorings extending $c \in \{0, 1, 2\}^k$ by $0$ on all padded slots, yielding $W(c) := \tilde{W}(c, 0, \dots, 0)$ and proving $\POVM(k, 3)$ for every $k \le 3$ (\code{MarcusDeOliveira3Eig.\allowbreak povmk\_\allowbreak holds\_\allowbreak of\_\allowbreak le\_\allowbreak three}).
+\end{proof}
+
+\section{Exact Naimark Equivalence (Theorem~\ref{thm:main-4}) and Complex Normal MOC (Theorem~\ref{thm:main-5}(B))}
+\label{sec:naimark}
+
+\subsection{Rank-support vanishing for \texorpdfstring{$r_a < k$}{r\_a < k}}
+When applying $\POVM(k, 3)$ to compressions $A_a = E^* \tilde{P}_a E$ of orthogonal projections $\tilde{P}_a$ of rank $r_a$, a crucial obstruction must be checked whenever $r_a < k$: a coloring $c \in \{0, 1, 2\}^k$ using color $a$ more than $r_a$ times cannot correspond to any permutation $\sigma \in S_N$! The next theorem shows that such colorings \emph{automatically receive weight zero}.
+
+\begin{theorem}[Support vanishing of Gram-rank-deficient POVM weights]
+  \label{thm:support-vanishing}
+  Let $k, r \in \N$, let $(A_0, A_1, A_2)$ be a $k \times k$ $3$-outcome POVM, and let $W : \{0, 1, 2\}^k \to \R_{\ge 0}$ satisfy the $\POVM(k, 3)$ polynomial identity~\eqref{eq:povm-k-3}. Suppose for some $a \in \{0, 1, 2\}$ that $A_a = U^* U$ for a matrix $U \in \C^{r \times k}$ (in particular $\rank(A_a) \le r$). Then for every coloring $c \in \{0, 1, 2\}^k$ with $n_a(c) := |\{j \in [k] : c_j = a\}| > r$, we have $W(c) = 0$.
+\end{theorem}
+
+\begin{proof}
+  Let $J := \{j \in [k] : c_j = a\}$, so $|J| = n_a(c) > r$. The linear map $L : \C^J \to \C^r$ defined by the columns of $U$ indexed by $J$ cannot be injective because $\dim \C^J = |J| > r = \dim \C^r$; hence there exists a nonzero vector $x \in \C^J$ with $L x = 0$. Zero-padding $x$ outside $J$ yields a nonzero vector $v \in \C^k$ satisfying $U v = 0$ and $v_j = 0$ for all $j \notin J$. Specialize~\eqref{eq:povm-k-3} to $x_b := \mathbf{1}[b = a]$ and $\beta_j := \mathbf{1}[j \notin J]$. Then
+  \[
+    (A_a + \diag(\beta)) v = U^* (U v) + \diag(\mathbf{1}_{J^c}) v = 0,
+  \]
+  so $\det(A_a + \diag(\beta)) = 0$. By~\eqref{eq:povm-k-3},
+  \[
+    0 = \sum_{c' \in \{0, 1, 2\}^k} W(c') \prod_{j=1}^{k} \bigl(\mathbf{1}[c'_j = a] + \mathbf{1}[j \notin J]\bigr).
+  \]
+  Every summand is real and nonnegative, and for $c' = c$ each factor in the product equals~$1$ (since $c_j = a \iff j \in J$), contributing $W(c) \cdot 1 = W(c)$. Therefore $W(c) = 0$.
+\end{proof}
+
+\subsection{Weinstein--Aronszajn reduction and proof of Theorem~\ref{thm:main-5}(B)}
+
+\begin{proposition}[From compressed $\POVM(k, 3)$ weights to eigenvalue-independent MOC]
+  \label{prop:compressed-moc}
+  Let $N, k \in \N$, let $U \in U(N)$, let $c_{\mathrm{row}} : [N] \to \{0, 1, 2\}$ be any $3$-coloring with block sizes $r_a := |\{i : c_{\mathrm{row}}(i) = a\}|$, and let $B_{\mathrm{idx}} : [k] \hookrightarrow [N]$ be an injection picking $k$ distinguished positions. Define the compressed $k \times k$ $3$-outcome POVM $(A_0, A_1, A_2)$ by
+  \[
+    (A_a)_{j_1, j_2} := \sum_{i :\, c_{\mathrm{row}}(i) = a} \overline{U_{i, B_{\mathrm{idx}}(j_1)}}\, U_{i, B_{\mathrm{idx}}(j_2)}
+    \qquad (a \in \{0, 1, 2\},\; j_1, j_2 \in [k]).
+  \]
+  If $(A_0, A_1, A_2)$ admits nonnegative weights $W$ satisfying~\eqref{eq:povm-k-3}, then there exist nonnegative permutation weights $W_{\mathrm{perm}} : S_N \to \R_{\ge 0}$ ($\sum_{\sigma \in S_N} W_{\mathrm{perm}}(\sigma) = 1$), depending only on $(U, c_{\mathrm{row}}, B_{\mathrm{idx}})$, such that for all $\lambda \in \C^3$, $\mu_0 \in \C$, and $\mu \in \C^k$, writing $b_l := \mu_j$ if $l = B_{\mathrm{idx}}(j)$ and $b_l := \mu_0$ otherwise,
+  \begin{equation}
+    \label{eq:compressed-moc}
+    \det\bigl(\diag(\lambda_{c_{\mathrm{row}}(i)}) + U \diag(b) U^*\bigr)
+    = \sum_{\sigma \in S_N} W_{\mathrm{perm}}(\sigma) \prod_{i=1}^{N} \bigl(\lambda_{c_{\mathrm{row}}(i)} + b_{\sigma(i)}\bigr).
+  \end{equation}
+\end{proposition}
+
+\begin{proof}
+  Let $E \in \C^{N \times k}$ have columns $e_{B_{\mathrm{idx}}(1)}, \dots, e_{B_{\mathrm{idx}}(k)}$ and let $P_a \in M_N(\C)$ be the coordinate projection onto $S_a := \{i : c_{\mathrm{row}}(i) = a\}$. Since $U \in U(N)$, $\tilde{P}_a := U^* P_a U$ are pairwise orthogonal projections summing to $I_N$, and $A_a = E^* \tilde{P}_a E = U_a^* U_a$ where $U_a \in \C^{r_a \times k}$ is the submatrix of $U$ with rows $S_a$ and columns $B_{\mathrm{idx}}([k])$. Clearly $(A_0, A_1, A_2)$ is a $k \times k$ $3$-outcome POVM.
+
+  By Theorem~\ref{thm:support-vanishing}, every coloring $c \in \{0, 1, 2\}^k$ with $W(c) > 0$ satisfies $n_a(c) \le r_a$ for all $a \in \{0, 1, 2\}$. For each valid coloring $c$ (satisfying $n_a(c) \le r_a$ for all $a$), fix an explicit permutation $\sigma_c \in S_N$ mapping $n_a(c)$ rows of $S_a$ onto $\{B_{\mathrm{idx}}(j) : c_j = a\}$ and the remaining $r_a - n_a(c)$ rows of $S_a$ into $[N] \setminus B_{\mathrm{idx}}([k])$. Define $W_{\mathrm{perm}}(\sigma) := \sum_{c \text{ valid},\, \sigma_c = \sigma} W(c)$. Because invalid colorings have $W(c) = 0$, $W_{\mathrm{perm}} \ge 0$ and $\sum_{\sigma \in S_N} W_{\mathrm{perm}}(\sigma) = \sum_c W(c) = 1$.
+
+  First assume $\lambda_a + \mu_0 \neq 0$ for all $a \in \{0, 1, 2\}$ and $\Delta_j := \mu_j - \mu_0 \neq 0$ for all $j \in [k]$. Set $X := \sum_{a=0}^2 (\lambda_a + \mu_0)\tilde{P}_a$ (invertible with $X^{-1} = \sum_{a=0}^2 (\lambda_a + \mu_0)^{-1} \tilde{P}_a$), $D_\Delta := \diag(\Delta_1, \dots, \Delta_k)$, $x_a := (\lambda_a + \mu_0)^{-1}$, and $\beta_j := \Delta_j^{-1}$. By unitary invariance and the Weinstein--Aronszajn identity $\det(I_N + X^{-1} E D_\Delta E^*) = \det(I_k + D_\Delta E^* X^{-1} E)$,
+  \begin{align*}
+    \det\bigl(\diag(\lambda_{c_{\mathrm{row}}}) + U \diag(b) U^*\bigr)
+    &= \det(X + E D_\Delta E^*) \\
+    &= \det(X)\,\det(D_\Delta)\,\det\Bigl(\sum_{a=0}^{2} x_a A_a + D_\Delta^{-1}\Bigr) \\
+    &= \left(\prod_{a=0}^{2} (\lambda_a + \mu_0)^{r_a}\right)\left(\prod_{j=1}^{k} \Delta_j\right)
+       \sum_{c \text{ valid}} W(c) \prod_{j=1}^{k} \left(\frac{1}{\lambda_{c_j} + \mu_0} + \frac{1}{\Delta_j}\right) \\
+    &= \sum_{c \text{ valid}} W(c)
+       \left(\prod_{a=0}^{2} (\lambda_a + \mu_0)^{r_a - n_a(c)}\right)
+       \prod_{j=1}^{k} (\lambda_{c_j} + \mu_j),
+  \end{align*}
+  where the last line uses $\frac{1}{\lambda_{c_j} + \mu_0} + \frac{1}{\mu_j - \mu_0} = \frac{\lambda_{c_j} + \mu_j}{(\lambda_{c_j} + \mu_0)\Delta_j}$. Since $r_a - n_a(c) \ge 0$, each valid $c$-product coincides with $\prod_{i=1}^N (\lambda_{c_{\mathrm{row}}(i)} + b_{\sigma_c(i)})$, establishing~\eqref{eq:compressed-moc} on the open locus.
+
+  For arbitrary complex $(\lambda, \mu_0, \mu)$ (including singular shifts $\lambda_a + \mu_0 = 0$ and repeated eigenvalues $\mu_j = \mu_0$), shift $\lambda_a(t) := \lambda_a + t$ and $\mu_j(t) := \mu_j + t$ for real $t > 0$. For sufficiently small $t \in (0, \delta)$, all $\lambda_a(t) + \mu_0 \neq 0$ and $\mu_j(t) - \mu_0 \neq 0$, so~\eqref{eq:compressed-moc} holds for all $t \in (0, \delta)$. Both sides are continuous functions of $t \in \R$ (polynomials in $t$), so letting $t \to 0^+$ establishes~\eqref{eq:compressed-moc} identically for all complex spectra.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-5}(B)]
+  Given normal matrices $A, B \in M_N(\C)$ with characteristic polynomials $\prod_{i=1}^N (X - \alpha_i)$ and $\prod_{i=1}^N (X - \beta_i)$, complex Householder induction (\code{MarcusDeOliveira3Eig.\allowbreak exists\_\allowbreak unitary\_\allowbreak diagonal\_\allowbreak of\_\allowbreak normal\_\allowbreak charpoly}, matching~\cite[Proposition~5.1]{Petkov2026}) yields unitaries $U_1, U_2 \in U(N)$ with $A = U_1 D_\alpha U_1^*$ and $B = U_2 D_\beta U_2^*$. Setting $U := U_1^* U_2 \in U(N)$, unitary invariance gives $\det(A + B) = \det(D_\alpha + U D_\beta U^*)$. Since $|\{\alpha_1, \dots, \alpha_N\}| \le 3$, there exist $\lambda \in \C^3$ and $c_{\mathrm{row}} : [N] \to \{0, 1, 2\}$ with $\alpha_i = \lambda_{c_{\mathrm{row}}(i)}$. Since $B_{\mathrm{filt}} := \{i \in [N] : \beta_i \neq \mu_0\}$ has cardinality $k := |B_{\mathrm{filt}}| \le 3$, let $B_{\mathrm{idx}} : [k] \hookrightarrow [N]$ enumerate $B_{\mathrm{filt}}$. By Theorem~\ref{thm:main-5}(A), $\POVM(k, 3)$ holds for $k \le 3$, so Proposition~\ref{prop:compressed-moc} yields eigenvalue-independent probability weights $W_{\mathrm{perm}}$ on $S_N$ expressing $\det(A + B)$ as a convex combination of $\{z_\sigma : \sigma \in S_N\}$. The swapped case follows from $\det(A + B) = \det(B + A)$ and reindexing $\sigma \mapsto \sigma^{-1}$.
+\end{proof}
+
+\subsection{Explicit \texorpdfstring{$3k \times 3k$}{3k x 3k} Naimark dilation and proof of Theorem~\ref{thm:main-4}}
+\begin{proof}[Proof of Theorem~\ref{thm:main-4}]
+  The forward implication ($\Rightarrow$) is immediate from Proposition~\ref{prop:compressed-moc}.
+
+  For the converse ($\Leftarrow$), suppose eigenvalue-independent MOC holds for all $N \ge k$, all $U \in U(N)$, all $3$-colorings, and all $k$-element injections $B_{\mathrm{idx}}$. Let $(A_0, A_1, A_2)$ be any $k \times k$ $3$-outcome POVM. The case $k = 0$ is vacuous with $W(\emptyset) = 1$, so assume $k \ge 1$. Each $A_a \succeq 0$ is normal with nonnegative real eigenvalues; unitarily diagonalizing $A_a = Q_a \diag(d_{a, 1}, \dots, d_{a, k}) Q_a^*$ and setting $S_a := \diag(\sqrt{d_{a, 1}}, \dots, \sqrt{d_{a, k}}) Q_a^*$ produces Gram factors $S_a \in M_k(\C)$ with $S_a^* S_a = A_a$. Set $N := 3k$ and form the stacked block-column matrix
+  \[
+    V := \begin{pmatrix} S_0 \\ S_1 \\ S_2 \end{pmatrix} \in \C^{3k \times k}.
+  \]
+  Then $V^* V = S_0^* S_0 + S_1^* S_1 + S_2^* S_2 = A_0 + A_1 + A_2 = I_k$, so $V$ is an isometry. By Householder induction on $k$ (\code{exists\_unitary\_complete\_isometry}), complete $V$ to a unitary matrix $U \in U(3k)$ whose first $k$ columns equal $V$. Assign row $i \in \{0, \dots, 3k - 1\}$ color $c_{\mathrm{row}}(i) := \lfloor i / k \rfloor \in \{0, 1, 2\}$ (so $r_0 = r_1 = r_2 = k$), and let $B_{\mathrm{idx}} : \{0, \dots, k-1\} \hookrightarrow \{0, \dots, 3k-1\}$ be the inclusion of the first $k$ columns. By construction, the compressed POVM of $(U, c_{\mathrm{row}}, B_{\mathrm{idx}})$ recovers $A_a = S_a^* S_a$ identically for $a \in \{0, 1, 2\}$.
+
+  By hypothesis, there exist eigenvalue-independent probability weights $W_{\mathrm{perm}} : S_{3k} \to \R_{\ge 0}$ satisfying~\eqref{eq:compressed-moc} for $(U, c_{\mathrm{row}}, B_{\mathrm{idx}})$. For each $\sigma \in S_{3k}$, define the induced coloring $\mathrm{col}(\sigma) \in \{0, 1, 2\}^k$ entrywise by $\mathrm{col}(\sigma)_j := c_{\mathrm{row}}(\sigma^{-1}(B_{\mathrm{idx}}(j)))$ and push $W_{\mathrm{perm}}$ forward fiberwise:
+  \[
+    W(c) := \sum_{\sigma \in S_{3k} :\, \mathrm{col}(\sigma) = c} W_{\mathrm{perm}}(\sigma) \ge 0,
+    \qquad \sum_{c \in \{0, 1, 2\}^k} W(c) = \sum_{\sigma \in S_{3k}} W_{\mathrm{perm}}(\sigma) = 1.
+  \]
+  For any $x \in (\C \setminus \{0\})^3$ and $\beta = (\beta_0, \dots, \beta_{k-1}) \in (\C \setminus \{0\})^k$, set $\lambda_a := x_a^{-1}$ ($a \in \{0, 1, 2\}$), assign the background eigenvalue $\mu_\star := 0$, and assign the $k$ distinguished eigenvalues $\nu_j := \beta_j^{-1}$ ($j = 0, \dots, k - 1$), so that $b_l = \nu_j = \beta_j^{-1}$ when $l = B_{\mathrm{idx}}(j)$ and $b_l = \mu_\star = 0$ when $l \notin B_{\mathrm{idx}}(\{0, \dots, k - 1\})$. Reversing the Weinstein--Aronszajn factorization of Proposition~\ref{prop:compressed-moc} on both sides of~\eqref{eq:compressed-moc} and noting that for every $\sigma \in S_{3k}$,
+  \[
+    \prod_{i=0}^{3k-1} \bigl(x_{c_{\mathrm{row}}(i)}^{-1} + b_{\sigma(i)}\bigr)
+    = \left(\prod_{a=0}^{2} x_a^{-k}\right)\left(\prod_{j=0}^{k-1} \beta_j^{-1}\right)
+      \prod_{j=0}^{k-1} \bigl(x_{\mathrm{col}(\sigma)_j} + \beta_j\bigr),
+  \]
+  cancelling the nonzero scalar prefactor $\bigl(\prod_a x_a^{-k}\bigr)\bigl(\prod_j \beta_j^{-1}\bigr)$ yields~\eqref{eq:povm-k-3} on the open locus $x_a \neq 0, \beta_j \neq 0$. Shifting $x_a \mapsto x_a + t$ and $\beta_j \mapsto \beta_j + t$ ($t > 0$) and taking $t \to 0^+$ by continuity extends~\eqref{eq:povm-k-3} to all $(x, \beta) \in \C^3 \times \C^k$.
+\end{proof}
+
+\section{Universal \texorpdfstring{$m$}{m}-Way Projection-DPP Dominance, Four-Color Obstruction, and Schur-Complement Dominance (Theorems~\ref{thm:main-1}--\ref{thm:main-3})}
+\label{sec:companion}
+
+\subsection{Proof of Theorem~\ref{thm:main-1} (Universal \texorpdfstring{$m$}{m}-way projection-DPP inequality)}
+We model the exterior algebra $\Lambda \C^n$ concretely as the $2^n$-dimensional Hilbert space $\C^{\calP([n])}$ with standard orthonormal basis $\{e_S : S \subseteq [n]\}$ and inner product $\langle \omega, \eta \rangle := \sum_{S \subseteq [n]} \overline{\omega(S)}\,\eta(S)$ (conjugate-linear in the first slot, matching Section~\ref{sec:intro}). The wedge product is given on coordinates by
+\[
+  (\omega \wedge \eta)(U) := \sum_{S \subseteq U} \mu(S, U \setminus S)\,\omega(S)\,\eta(U \setminus S),
+  \qquad \mu(S, T) := (-1)^{|\{(a, b) \in S \times T : b < a\}|}.
+\]
+Note the graded-commutativity Koszul sign: for homogeneous elements $\alpha \in \Lambda^p \C^n$ and $\beta \in \Lambda^q \C^n$, $\alpha \wedge \beta = (-1)^{p q} \beta \wedge \alpha$. Given $Q \in U(n)$, its induced unitary exterior map $\Lambda Q : \Lambda \C^n \to \Lambda \C^n$ maps $e_I$ ($I = \{i_1 < \cdots < i_r\}$) to $q_{i_1} \wedge \cdots \wedge q_{i_r}$ (where $q_j$ is column $j$ of $Q$), satisfies $(\Lambda Q)(\omega \wedge \eta) = (\Lambda Q\,\omega) \wedge (\Lambda Q\,\eta)$, preserves $\langle \cdot, \cdot \rangle$, and has coordinate $((\Lambda Q) e_I)(T) = \det(Q_{T, I})$ for $|T| = |I|$ (and $0$ otherwise). In particular, if $P = V V^*$ for an isometry $V \in \C^{n \times r}$ ($V^* V = I_r$), Cauchy--Binet gives $\det(P_{T, T}) = |\det(V_{T, [r]})|^2$ for every $T \in \binom{[n]}{r}$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-1}]
+  Choose pairwise orthogonal isometries $V_a \in \C^{n \times r_a}$ with $P_a = V_a V_a^*$, $V_a^* V_a = I_{r_a}$, and $V_a^* V_b = 0$ for $a \neq b$. Because $K := \sum_{a=1}^m r_a \le n$, concatenating $[V_1, \dots, V_m] \in \C^{n \times K}$ gives an isometry, which we complete to a unitary $Q \in U(n)$ whose columns are partitioned into disjoint blocks $I_1, \dots, I_m \subseteq [n]$ of sizes $|I_a| = r_a$ (plus $n - K$ unused columns), such that columns $I_a$ of $Q$ are the columns of $V_a$.
+
+  For each $a \in \{1, \dots, m\}$, define the unit decomposable blade $\xi_a := (\Lambda Q) e_{I_a} \in \Lambda^{r_a} \C^n$ ($\|\xi_a\| = 1$), so $|\langle e_T, \xi_a \rangle|^2 = |\xi_a(T)|^2 = \det((P_a)_{T, T}) = q_a(T)$ for all $T \in \binom{[n]}{r_a}$. Define the coordinate projection onto $\calF_a$ and its orthogonal residual form $\rho_a$:
+  \[
+    p_a := \sum_{T \in \calF_a} \langle e_T, \xi_a \rangle\, e_T,
+    \qquad
+    \rho_a := \xi_a - p_a = \sum_{T \notin \calF_a} \langle e_T, \xi_a \rangle\, e_T.
+  \]
+  Then $\langle p_a, \xi_a \rangle = \|p_a\|^2 = q_a(\calF_a) \in [0, 1]$ (real) and $\|\rho_a\|^2 = 1 - q_a(\calF_a)$.
+
+  Set $I_{(k)} := I_1 \sqcup \cdots \sqcup I_k$, $\xi_{(k)} := (\Lambda Q) e_{I_{(k)}}$ (so $\xi_{(k)} = \pm \xi_1 \wedge \cdots \wedge \xi_k$), and $\alpha_k := \sum_{a=1}^k q_a(\calF_a)$. We induct on $k = 1, \dots, m$ to construct homogeneous forms $p_{(k)}, \rho_{(k)} \in \Lambda^{|I_{(k)}|} \C^n$ satisfying:
+  \begin{enumerate}[label=\textup{\textbf{(I\arabic*)}},leftmargin=2.8em]
+    \item $p_{(k)} + \rho_{(k)} = \xi_{(k)}$ and $\langle p_{(k)}, \xi_{(k)} \rangle = \alpha_k$;
+    \item $\|\rho_{(k)}\|^2 \le 1 - \alpha_k$;
+    \item $p_{(k)} \wedge p_c = 0$ for every $c > k$;
+    \item for every $U \subseteq [n]$ with $p_{(k)}(U) \neq 0$, there exist $a \le k$ and $S \in \calF_a$ such that $S \subseteq U$.
+  \end{enumerate}
+
+  \emph{Base case $k = 1$:} Set $p_{(1)} := p_1$, $\rho_{(1)} := \rho_1$. Then (I1), (I2), and (I4) hold immediately, and for any $c > 1$, every $S \in \calF_1$ and $T \in \calF_c$ satisfy $S \cap T \neq \emptyset$, so $e_S \wedge e_T = 0$ and hence $p_1 \wedge p_c = 0$, giving (I3).
+
+  \emph{Inductive step ($k \to k + 1$):} Write $I := I_{(k)}$ ($d_A := |I|$), $J := I_{k+1}$ ($d_B := r_{k+1}$, disjoint from $I$), $\alpha := \alpha_k$, $\beta := q_{k+1}(\calF_{k+1})$, and pull back via the unitary map $\Lambda Q^*$ to the $Q$-basis:
+  \[
+    \hat{p}_A := (\Lambda Q^*) p_{(k)}, \quad \hat{\rho}_A := (\Lambda Q^*) \rho_{(k)}, \quad
+    \hat{p}_B := (\Lambda Q^*) p_{k+1}, \quad \hat{\rho}_B := (\Lambda Q^*) \rho_{k+1}.
+  \]
+  Then $\hat{p}_A + \hat{\rho}_A = e_I$, $\hat{p}_B + \hat{\rho}_B = e_J$, $\langle \hat{p}_A, e_I \rangle = \alpha$, $\langle \hat{p}_B, e_J \rangle = \beta$, $\|\hat{\rho}_A\|^2 \le 1 - \alpha$, $\|\hat{\rho}_B\|^2 = 1 - \beta$, and $\hat{p}_A \wedge \hat{p}_B = (\Lambda Q^*)(p_{(k)} \wedge p_{k+1}) = 0$ by~(I3).
+
+  Decompose $\hat{p}_A = \alpha e_I + \omega_A$ ($\omega_A \perp e_I$) and $\hat{p}_B = \beta e_J + \omega_B$ ($\omega_B \perp e_J$). Then $\hat{\rho}_A = (1 - \alpha) e_I - \omega_A$, so $\|\hat{\rho}_A\|^2 = (1 - \alpha)^2 + \|\omega_A\|^2 \le 1 - \alpha$ is equivalent to $\|\omega_A\|^2 \le \alpha(1 - \alpha)$, and likewise $\|\omega_B\|^2 \le \beta(1 - \beta)$. Split $\omega_A = \omega_A^{\mathrm{hit}} + \omega_A^{\mathrm{miss}}$, where $\omega_A^{\mathrm{hit}}$ collects coordinates $e_S$ with $S \subseteq I \cup J$ ($S \neq I$) and $\omega_A^{\mathrm{miss}}$ collects coordinates using at least one index outside $I \cup J$; split $\omega_B = \omega_B^{\mathrm{hit}} + \omega_B^{\mathrm{miss}}$ identically.
+
+  Let $\varepsilon_{IJ} := \mu(I, J) \in \{\pm 1\}$, so $e_I \wedge e_J = \varepsilon_{IJ} e_{I \cup J}$. Because $\hat{p}_A \wedge \hat{p}_B = 0$,
+  \begin{equation}
+    \label{eq:thm1-rAB}
+    \hat{\rho}_A \wedge \hat{\rho}_B
+    = (e_I - \hat{p}_A) \wedge (e_J - \hat{p}_B)
+    = (1 - \alpha - \beta)\, e_I \wedge e_J - e_I \wedge \omega_B - \omega_A \wedge e_J.
+  \end{equation}
+  Now observe:
+  \begin{itemize}[leftmargin=2em]
+    \item Every $S \subseteq I \cup J$ with $|S| = d_A$ and $S \neq I$ intersects $J$, so $e_S \wedge e_J = 0$; hence $\omega_A^{\mathrm{hit}} \wedge e_J = 0$ and similarly $e_I \wedge \omega_B^{\mathrm{hit}} = 0$.
+    \item In~\eqref{eq:thm1-rAB}, the three surviving terms $(1 - \alpha - \beta) \varepsilon_{IJ} e_{I \cup J}$, $-e_I \wedge \omega_B^{\mathrm{miss}}$, and $-\omega_A^{\mathrm{miss}} \wedge e_J$ have pairwise disjoint coordinate supports (classified by $(|U \cap I|, |U \cap J|) = (d_A, d_B)$, $(d_A, < d_B)$, and $(< d_A, d_B)$, respectively). Moreover, wedging with $e_I$ (resp.\ $e_J$) preserves the modulus of each surviving disjoint coordinate, so $\|e_I \wedge \omega_B^{\mathrm{miss}}\|^2 \le \|\omega_B^{\mathrm{miss}}\|^2 = \|\omega_B\|^2 - \|\omega_B^{\mathrm{hit}}\|^2$ and $\|\omega_A^{\mathrm{miss}} \wedge e_J\|^2 \le \|\omega_A^{\mathrm{miss}}\|^2 = \|\omega_A\|^2 - \|\omega_A^{\mathrm{hit}}\|^2$.
+    \item Evaluating $\hat{p}_A \wedge \hat{p}_B = 0$ at coordinate $I \cup J$ gives
+    \[
+      0 = \langle e_{I \cup J},\, \hat{p}_A \wedge \hat{p}_B \rangle
+        = \varepsilon_{IJ}\,\alpha\beta + \sum_{\substack{S \sqcup T = I \cup J \\ |S| = d_A,\, S \neq I}} \mu(S, T)\,\omega_A^{\mathrm{hit}}(S)\,\omega_B^{\mathrm{hit}}(T).
+    \]
+    Because $T = (I \cup J) \setminus S$ is uniquely determined by $S$, Cauchy--Schwarz and AM--GM give
+    \[
+      \alpha\beta \le \|\omega_A^{\mathrm{hit}}\| \cdot \|\omega_B^{\mathrm{hit}}\|
+      \implies 2\alpha\beta \le \|\omega_A^{\mathrm{hit}}\|^2 + \|\omega_B^{\mathrm{hit}}\|^2.
+    \]
+    \item Combining the orthogonality decomposition of~\eqref{eq:thm1-rAB} with the norm bounds above yields
+    \begin{align*}
+      \|\hat{\rho}_A \wedge \hat{\rho}_B\|^2
+      &\le (1 - \alpha - \beta)^2 + \alpha(1 - \alpha) + \beta(1 - \beta)
+           - \bigl(\|\omega_A^{\mathrm{hit}}\|^2 + \|\omega_B^{\mathrm{hit}}\|^2\bigr) \\
+      &= (1 - \alpha - \beta) + 2\alpha\beta - \bigl(\|\omega_A^{\mathrm{hit}}\|^2 + \|\omega_B^{\mathrm{hit}}\|^2\bigr)
+       \le 1 - (\alpha + \beta).
+    \end{align*}
+  \end{itemize}
+  Now define $\rho_{(k+1)} := \varepsilon_{IJ}\,(\Lambda Q)(\hat{\rho}_A \wedge \hat{\rho}_B)$ and $p_{(k+1)} := \xi_{(k+1)} - \rho_{(k+1)} = \varepsilon_{IJ}\,(\Lambda Q)(e_I \wedge \hat{p}_B + \hat{p}_A \wedge e_J) = \varepsilon_{IJ}(\xi_{(k)} \wedge p_{k+1} + p_{(k)} \wedge \xi_{k+1})$. Since $\langle \hat{\rho}_A \wedge \hat{\rho}_B, e_I \wedge e_J \rangle = 1 - \alpha - \beta$ and $\Lambda Q$ is unitary, we obtain $\langle p_{(k+1)}, \xi_{(k+1)} \rangle = \alpha + \beta = \alpha_{k+1}$ and $\|\rho_{(k+1)}\|^2 = \|\hat{\rho}_A \wedge \hat{\rho}_B\|^2 \le 1 - \alpha_{k+1}$, proving (I1) and (I2). For (I4), if $p_{(k+1)}(U) \neq 0$, then either $(\xi_{(k)} \wedge p_{k+1})(U) \neq 0$ (so some $T \in \calF_{k+1}$ satisfies $T \subseteq U$) or $(p_{(k)} \wedge \xi_{k+1})(U) \neq 0$ (so some $S' \subseteq U$ has $p_{(k)}(S') \neq 0$, whence by induction some $S \in \calF_a$ with $a \le k$ satisfies $S \subseteq S' \subseteq U$). Finally, for any $c > k + 1$, graded commutativity with the exact Koszul sign $(-1)^{d_B r_c}$ gives
+  \[
+    p_{(k+1)} \wedge p_c
+    = \varepsilon_{IJ}\Bigl(\xi_{(k)} \wedge (p_{k+1} \wedge p_c)
+      + (-1)^{d_B r_c} (p_{(k)} \wedge p_c) \wedge \xi_{k+1}\Bigr) = 0
+  \]
+  (equivalently, (I4) implies every $U$ in the support of $p_{(k+1)}$ intersects every $T \in \calF_c$), proving~(I3).
+
+  \emph{Conclusion at $k = m$:} Applying (I2) at $k = m$ yields $0 \le \|\rho_{(m)}\|^2 \le 1 - \alpha_m = 1 - \sum_{a=1}^m q_a(\calF_a)$, hence $\sum_{a=1}^m q_a(\calF_a) \le 1$.
+\end{proof}
+
+\begin{remark}[Strict dominance over pairwise Lyons couplings]
+  \label{rem:thm1-dominance}
+  Consider $n = 6$ with $(r_1, r_2, r_3) = (2, 2, 2)$ and the pairwise cross-intersecting triple $\calF_1 = \{\{0,3\},\{1,3\},\{1,4\}\}$, $\calF_2 = \{\{1,3\}\}$, $\calF_3 = \{\{0,1\},\{1,3\},\{3,4\}\}$. Theorem~\ref{thm:main-1} yields $\sum_{a=1}^3 q_a(\calF_a) \le 1$. By contrast, consider the natural pairwise-coupling relaxation consisting of all probability triples $(q_1, q_2, q_3)$ on $\binom{\{0,\dots,5\}}{2}$ satisfying unit coordinate occupancy $\sum_{a=1}^3 \Pr_{q_a}[i \in T_a] = 1$ for every $i \in \{0,\dots,5\}$ together with a pairwise disjoint coupling (as supplied by Lyons~\cite[Theorem~6.2]{Lyons2003}) for each pair $(a, b) \in \{(1,2), (1,3), (2,3)\}$. Adding the three implied pairwise cross-intersecting inequalities $q_a(\calF_a) + q_b(\calF_b) \le 1$ gives the dual upper bound $\sum_{a=1}^3 q_a(\calF_a) \le 3/2$. This bound is attained exactly by
+  \[
+    q_1 := \tfrac{1}{4}\bigl(\delta_{03} + \delta_{14} + \delta_{02} + \delta_{45}\bigr), \quad
+    q_2 := \tfrac{1}{2}\bigl(\delta_{13} + \delta_{25}\bigr), \quad
+    q_3 := \tfrac{1}{4}\bigl(\delta_{01} + \delta_{34} + \delta_{02} + \delta_{45}\bigr)
+  \]
+  (abbreviating $ij := \{i, j\}$): every coordinate has total occupancy~$1$, explicit uniform $4$-point disjoint couplings exist for every pair, namely
+  \begin{align*}
+    (q_1, q_3) &: \{(03,45), (14,02), (02,34), (45,01)\}, \\
+    (q_1, q_2) &: \{(02,13), (45,13), (03,25), (14,25)\}, \\
+    (q_2, q_3) &: \{(13,02), (13,45), (25,01), (25,34)\},
+  \end{align*}
+  yet $q_1(\calF_1) = q_2(\calF_2) = q_3(\calF_3) = 1/2$, so $\sum_{a=1}^3 q_a(\calF_a) = 3/2$ (verified in exact rational arithmetic in \code{anc/\allowbreak verify\_\allowbreak all\_\allowbreak theorems.py}). Thus Theorem~\ref{thm:main-1} strictly dominates all pairwise Lyons couplings combined by a sharp margin of $+1/2$.
+\end{remark}
+
+\subsection{Proof of Theorem~\ref{thm:main-2} (Universal four-color obstruction)}
+We first give a completely self-contained rational Farkas obstruction at $n = 4$.
+
+\begin{lemma}[Explicit $O(4, \Q)$ Farkas obstruction]
+  \label{lem:U4-witness}
+  The rational matrix
+  \[
+    U_4 := \frac{1}{14}\begin{pmatrix}
+       7 & -1 & 11 &  -5 \\
+      -7 & -7 &  7 &   7 \\
+      -7 & 11 &  5 &  -1 \\
+      -7 & -5 & -1 & -11
+    \end{pmatrix} \in O(4, \Q)
+  \]
+  satisfies $U_4 U_4^* = I_4$ and admits no nonnegative weights $W : S_4 \to \R_{\ge 0}$ such that $\det(D_\lambda + U_4 D_\mu U_4^*) = \sum_{\sigma \in S_4} W(\sigma) \prod_{i=0}^3 (\lambda_i + \mu_{\sigma(i)})$ holds identically in $(\lambda, \mu) \in \C^4 \times \C^4$.
+\end{lemma}
+
+\begin{proof}
+  Direct rational arithmetic verifies $U_4 U_4^\top = I_4$. Consider the four $\{0, 1\}$-valued evaluation pairs $(\lambda^{(r)}, \mu^{(r)})$ ($r = 1, 2, 3, 4$):
+  \begin{align*}
+    \bigl(\lambda^{(1)}, \mu^{(1)}\bigr) &= \bigl((0,1,1,1),\, (0,1,0,0)\bigr), &
+    \det\bigl(D_{\lambda^{(1)}} + U_4 D_{\mu^{(1)}} U_4^\top\bigr) &= \frac{1}{196}, \\
+    \bigl(\lambda^{(2)}, \mu^{(2)}\bigr) &= \bigl((1,1,0,1),\, (0,0,0,1)\bigr), &
+    \det\bigl(D_{\lambda^{(2)}} + U_4 D_{\mu^{(2)}} U_4^\top\bigr) &= \frac{1}{196}, \\
+    \bigl(\lambda^{(3)}, \mu^{(3)}\bigr) &= \bigl((0,0,1,1),\, (1,0,0,1)\bigr), &
+    \det\bigl(D_{\lambda^{(3)}} + U_4 D_{\mu^{(3)}} U_4^\top\bigr) &= \frac{1}{196}, \\
+    \bigl(\lambda^{(4)}, \mu^{(4)}\bigr) &= \bigl((0,1,1,0),\, (1,1,0,0)\bigr), &
+    \det\bigl(D_{\lambda^{(4)}} + U_4 D_{\mu^{(4)}} U_4^\top\bigr) &= \frac{9}{196}.
+  \end{align*}
+  Combining these four evaluations with signs $(+1, +1, +1, -1)$ yields
+  \[
+    \frac{1}{196} + \frac{1}{196} + \frac{1}{196} - \frac{9}{196} = -\frac{3}{98} < 0.
+  \]
+  On the other hand, for every permutation $\sigma \in S_4$, let $p_r(\sigma) := \prod_{i=0}^3 (\lambda^{(r)}_i + \mu^{(r)}_{\sigma(i)})$. Direct inspection gives
+  \begin{align*}
+    p_1(\sigma) &= \mathbf{1}[\sigma(0) = 1], &
+    p_2(\sigma) &= \mathbf{1}[\sigma(2) = 3], \\
+    p_3(\sigma) &= \mathbf{1}[\{\sigma(0), \sigma(1)\} = \{0, 3\}], &
+    p_4(\sigma) &= \mathbf{1}[\{\sigma(0), \sigma(3)\} = \{0, 1\}].
+  \end{align*}
+  Whenever $p_4(\sigma) = 1$, either $\sigma(0) = 1$ (so $p_1(\sigma) = 1$), or else $\sigma(0) = 0$ and $\sigma(3) = 1$, which forces $\sigma^{-1}(3) \in \{1, 2\}$, so either $\sigma(1) = 3$ (giving $p_3(\sigma) = 1$) or $\sigma(2) = 3$ (giving $p_2(\sigma) = 1$). Hence $p_1(\sigma) + p_2(\sigma) + p_3(\sigma) - p_4(\sigma) \ge 0$ for every $\sigma \in S_4$ (with minimum~$0$). If nonnegative weights $W(\sigma) \ge 0$ existed, taking the $(+1, +1, +1, -1)$ combination would give $-3/98 = \sum_{\sigma \in S_4} W(\sigma)(p_1 + p_2 + p_3 - p_4)(\sigma) \ge 0$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-2}]
+  Since $c : [n] \to [s]$ takes at least $4$ distinct values, pick $4$ distinct colors $c_0, c_1, c_2, c_3 \in [s]$ and $4$ representative indices $R_4 = \{i_0, i_1, i_2, i_3\} \subseteq [n]$ with $c(i_a) = c_a$. Define $U \in O(n, \Q)$ to act as $U_4$ on $R_4 \times R_4$ and as the identity $I_{n-4}$ on $R_4^c \times R_4^c$ (with zero off-diagonal blocks), i.e., the simultaneous permutation conjugate $P(U_4 \oplus I_{n-4})P^\top$ sending $\{1, 2, 3, 4\}$ onto $(i_0, i_1, i_2, i_3)$. Suppose for contradiction that nonnegative weights $W : S_n \to \R_{\ge 0}$ satisfy the polynomial identity for $(U, c)$.
+
+  \emph{Step 1 (Degree-$n$ monomial isolation forcing color preservation on $R_4^c$).}
+  Fix any extra index $j \notin R_4$. In $\prod_{i=1}^n (\lambda_{c(i)} + \mu_{\sigma(i)})$, the coefficient of the \emph{degree-$n$ monomial} $\lambda_{c(j)} \prod_{k \neq j} \mu_k$ equals $\mathbf{1}[c(\sigma^{-1}(j)) = c(j)]$. Equivalently (avoiding polynomial coefficient extraction altogether, as in \code{degree\_n\_monomial\_isolation} of \code{DPPAndSharpness.lean}), specialize the identity to $\lambda_a := \mathbf{1}[a \neq c(j)]$ and $\mu_k := \mathbf{1}[k \neq j]$. Because $U$ acts as the identity on row/column $j$, row $j$ of $D_{\lambda \circ c} + U D_\mu U^*$ is identically zero, so its determinant vanishes:
+  \[
+    0 = \sum_{\sigma \in S_n} W(\sigma) \prod_{i=1}^{n} \bigl(\mathbf{1}[c(i) \neq c(j)] + \mathbf{1}[\sigma(i) \neq j]\bigr).
+  \]
+  Every product on the right-hand side is nonnegative, and it is strictly positive if and only if $c(\sigma^{-1}(j)) \neq c(j)$ (since for $i = \sigma^{-1}(j)$ the factor is $\mathbf{1}[c(\sigma^{-1}(j)) \neq c(j)]$, while every other factor has $\mathbf{1}[\sigma(i) \neq j] = 1$). Consequently, $W(\sigma) = 0$ unless $c(\sigma^{-1}(j)) = c(j)$ for every $j \notin R_4$.
+
+  \emph{Step 2 (Pushforward to $S_4$).}
+  Let $\sigma \in S_n$ satisfy $c(\sigma^{-1}(j)) = c(j)$ for all $j \notin R_4$. For each $a \in \{0, 1, 2, 3\}$, the total count of indices $j \in [n]$ with $c(\sigma^{-1}(j)) = c_a$ equals the total count of $j \in [n]$ with $c(j) = c_a$. Since these sets coincide outside $R_4$ and inside $R_4$ color $c_a$ appears exactly once (at $i_a$), there is a \emph{unique} $b = \tau_\sigma(a) \in \{0, 1, 2, 3\}$ such that $c(\sigma^{-1}(i_b)) = c_a$. This defines a permutation $\tau_\sigma \in S_4$. Push $W$ forward to $W_4(\tau) := \sum_{\tau_\sigma = \tau} W(\sigma) \ge 0$. For any $x, y \in \C^4$, specialize $\lambda_{c_a} := x_a$ ($a \in \{0,1,2,3\}$), $\lambda_d := 0$ for all other colors $d$, $\mu_{i_b} := y_b$ ($b \in \{0,1,2,3\}$), and $\mu_j := 1 - \lambda_{c(j)}$ for all $j \notin R_4$. Then $D_{\lambda \circ c} + U D_\mu U^*$ block-diagonalizes as $(D_x + U_4 D_y U_4^*) \oplus I_{n-4}$ (determinant $\det(D_x + U_4 D_y U_4^*)$), while for every surviving $\sigma$ each extra factor $j \notin R_4$ contributes $\lambda_{c(\sigma^{-1}(j))} + \mu_j = \lambda_{c(j)} + (1 - \lambda_{c(j)}) = 1$, leaving $\prod_{a=0}^3 (x_a + y_{\tau_\sigma(a)})$. Thus $W_4 \ge 0$ satisfies the $S_4$ polynomial identity for $U_4$, contradicting Lemma~\ref{lem:U4-witness}.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:main-3} (Schur-complement PSD minor dominance and facet \code{F01})}
+\begin{proof}[Proof of Theorem~\ref{thm:main-3}]
+  (a) Row orthonormality of $U$ gives $A_1 A_1^* + R_1 R_1^* = I_{r_1}$, $A_3 A_3^* + R_3 R_3^* = I_{r_3}$, and $A_1 A_3^* + R_1 R_3^* = 0$. Substituting $R_1 R_3^* = -A_1 A_3^*$ and $R_3 R_3^* = I_{r_3} - A_3 A_3^*$ into $S_1' (S_1')^*$ gives
+  \begin{align*}
+    S_1' (S_1')^*
+    &= R_1 R_1^* - R_1 R_3^* (A_3^*)^{-1} A_1^* - A_1 A_3^{-1} R_3 R_1^*
+       + A_1 A_3^{-1} R_3 R_3^* (A_3^*)^{-1} A_1^* \\
+    &= (I_{r_1} - A_1 A_1^*) + A_1 A_1^* + A_1 A_1^*
+       + A_1 A_3^{-1}(I_{r_3} - A_3 A_3^*)(A_3^*)^{-1} A_1^* \\
+    &= I_{r_1} + (A_1 A_3^{-1})(A_1 A_3^{-1})^*
+     = I_{r_1} + A_1 (A_3^* A_3)^{-1} A_1^* \succeq I_{r_1}.
+  \end{align*}
+
+  (b) Write $G := S_1' (S_1')^* \succeq I_{r_1}$ and $Q := G^{-1/2} S_1'$ (so $Q Q^* = I_{r_1}$ and $S_1' = G^{1/2} Q$). For any $I_1 \subseteq S_1$ and $K \subseteq T_3^c$ with $|I_1| = |K| = k \le r_1$, permuting rows and columns into blocks $(I_1, S_3)$ and $(K, T_3)$ and applying the block-Schur factorization
+  \[
+    \begin{pmatrix} I_k & -U_{I_1, T_3} A_3^{-1} \\ 0 & I_{r_3} \end{pmatrix}
+    \begin{pmatrix} U_{I_1, K} & U_{I_1, T_3} \\ U_{S_3, K} & A_3 \end{pmatrix}
+    = \begin{pmatrix} (S_1')_{I_1, K} & 0 \\ U_{S_3, K} & A_3 \end{pmatrix}
+  \]
+  gives $|\det(U_{I_1 \cup S_3,\, K \cup T_3})|^2 = |\det(A_3)|^2\,|\det((S_1')_{I_1, K})|^2$. Summing over $I_1 \in \binom{S_1}{k}$ yields the equality in~\eqref{eq:thm3-dom}. By Cauchy--Binet,
+  \[
+    \sum_{I_1 \in \binom{[r_1]}{k}} \bigl|\det\bigl((S_1')_{I_1, K}\bigr)\bigr|^2
+    = \det\bigl((S_1')_{:, K}^* (S_1')_{:, K}\bigr)
+    = \det\bigl(Q_{:, K}^* G Q_{:, K}\bigr).
+  \]
+  Since $G - I_{r_1} \succeq 0$, we have $Q_{:, K}^* G Q_{:, K} = Q_{:, K}^* Q_{:, K} + Q_{:, K}^* (G - I_{r_1}) Q_{:, K} \succeq Q_{:, K}^* Q_{:, K} = (P_Q)_{K, K} \succeq 0$. By Loewner monotonicity of the determinant on $k \times k$ Hermitian PSD matrices (proved via unitary diagonalization and continuity in \code{det\_add\_ge\_of\_posSemidef} of \code{DPPAndSharpness.lean}), $\det(Q_{:, K}^* G Q_{:, K}) \ge \det((P_Q)_{K, K}) = \Pr_{\mu_{T_3}}[K \subseteq T_1]$, establishing~\eqref{eq:thm3-dom}.
+
+  (c) For $n = 6$, $(r_1, r_2, r_3) = (2, 2, 2)$, and $[6] = Y \sqcup Z \sqcup \{x_1, x_2\}$ with $|Y| = |Z| = 2$:
+  \begin{itemize}[leftmargin=2em]
+    \item \emph{Singular case $\det(A_3) = 0$:} Then $q_3(Y) = |\det(A_3)|^2 = 0$, while every $C(\cdot)$ term on the right-hand side of~\eqref{eq:thm3-f01} is a sum of squared moduli and hence nonnegative, so~\eqref{eq:thm3-f01} holds trivially.
+    \item \emph{Invertible case $\det(A_3) \neq 0$:} Under the projection DPP $\mu_Y$ on $\binom{Y^c}{2} = \binom{Z \sqcup \{x_1, x_2\}}{2}$, every $2$-subset $T_1 \subseteq Y^c$ satisfies either $T_1 = Z$, $x_1 \in T_1$, or $x_2 \in T_1$ (explicitly, in terms of the $2 \times 4$ orthonormal frame $Q$, $\det((P_Q)_{Z, Z}) + (P_Q)_{x_1, x_1} + (P_Q)_{x_2, x_2} = 1 + |\det(Q_{:, \{x_1, x_2\}})|^2 \ge 1$). Multiplying by $q_3(Y) \ge 0$ and applying~\eqref{eq:thm3-dom} to $K = Z$, $K = \{x_1\}$, and $K = \{x_2\}$ gives~\eqref{eq:thm3-f01}. \qedhere
+  \end{itemize}
+\end{proof}
+
+\section{End-to-End Lean 4.31.0 Formalization, Verification Suite, and Open Frontier}
+\label{sec:lean}
+
+\subsection{Complete Lean 4.31.0 formalization and axiom audit}
+All five theorems in this paper---with \emph{zero external hypotheses}---have been formally verified end-to-end in Lean~4.31.0 (toolchain \hashcode{leanprover/lean4:v4.31.0}, Release commit \code{68218e87}) against Mathlib~v4.31.0 across five self-contained modules totaling $11{,}058$ lines and $651{,}137$ bytes ($35$ exported theorems and $234$ lemmas; total compile time $248.61\,\text{s}$ on Linux x86\_64 with \code{--threads 4}, exit code~$0$, $0$ errors, $0$ warnings). Note that this formalization specifically targets the Lean~4.31.0 / Mathlib~v4.31.0 toolchain (it has not been built against Lean~4.27.0). Table~\ref{tab:lean-modules} summarizes the five compiled modules, and Table~\ref{tab:lean-map} maps every theorem of this paper to its verified Lean declarations.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Compiled Lean~4.31.0 modules (all exit code~$0$, $0$ errors, $0$ warnings, $0$ \code{sorry}, $0$ \code{native\_decide}).}
+  \label{tab:lean-modules}
+  \footnotesize
+  \begin{tabular}{@{}lrrrrrc@{}}
+    \toprule
+    Module & Lines & Bytes & Theorems & Lemmas & Time (s) & SHA-256 (prefix) \\
+    \midrule
+    \code{FM94Certificate.lean}       &  1,996 & 136,760 & 12 &  35 &  90.21 & \hashcode{1287d5ea821112e2} \\
+    \code{OrbitProofs.lean}           &  3,031 & 167,840 &  5 & 106 & 107.37 & \hashcode{a1eb0a314eee7ab1} \\
+    \code{MarcusDeOliveira3Eig.lean}  &  2,093 & 120,984 & 10 &  10 &  17.43 & \hashcode{98c2ab1b9f86f2ef} \\
+    \code{DPPAndSharpness.lean}       &  3,879 & 222,703 &  8 &  83 &  28.87 & \hashcode{0eca2e0b50b507fd} \\
+    \code{VerifyAxioms.lean}          &     59 &   2,850 &  0 &   0 &   4.73 & \hashcode{029f6fca7053af62} \\
+    \midrule
+    \textbf{Total (5 modules)}        & \textbf{11,058} & \textbf{651,137} & \textbf{35} & \textbf{234} & \textbf{248.61} & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Compiling \code{VerifyAxioms.lean} executes \code{\#print axioms} on all $35$ exported theorems and confirms:
+\begin{itemize}[leftmargin=2em]
+  \item zero code occurrences of \code{sorry}, \code{admit}, \code{native\_decide}, custom \code{axiom}, \code{unsafe}, \code{@[implemented\_by]}, \code{@[extern]}, \code{ofReduceBool}, or \code{trustCompiler} across all $11{,}058$ lines;
+  \item \emph{transparent resource-limit disclosure:} \code{FM94Certificate.lean} uses $7$ local kernel resource-limit options strictly for pure-kernel \code{decide} evaluation of large integer-cleared FM tables---\code{set\_option maxRecDepth 16384} and \code{set\_option maxHeartbeats 4000000} on \hashcode{fm_step5_verified}, \hashcode{fm_step6_verified}, and \hashcode{fm_step7_verified} (lines~1578--1591), and \code{set\_option maxRecDepth 4096} on \hashcode{all94_facets_in_10_orbits} (line~1902); these resource limits do not affect kernel soundness or axiom dependencies, and all other four modules use $0$ overrides;
+  \item $9$ computational reflection theorems (\code{fm\_step1\_verified}--\code{fm\_step7\_verified}, \code{b2\_mul\_r0\_eq\_id}, and \code{all94\_facets\_in\_10\_orbits}) depend strictly on \code{[propext]};
+  \item the remaining $26$ theorems depend strictly on \code{[propext, Classical.choice, Quot.sound]};
+  \item \code{MarcusDeOliveira3Eig.\allowbreak marcus\_\allowbreak de\_\allowbreak oliveira\_\allowbreak three\_\allowbreak eig\_\allowbreak N\_\allowbreak minus\_\allowbreak 3} proves the restricted-spectrum instance of \code{DeterminantalConjecture.\allowbreak determinantal\_\allowbreak conjecture} in~\cite{FormalConjectures} over arbitrary finite index types \code{(n : Type*) [Fintype n] [DecidableEq n]}, using the identical ambient inputs \code{(d1 d2 : n -> C) (U1 U2 : unitary (Matrix n n C))} and conclusion \code{(U1 * Matrix.diagonal d1 * star U1 + U2 * Matrix.diagonal d2 * star U2).det} $\in$ \code{convexHull R \{... | sigma : Equiv.Perm n\}} under the two explicit spectral hypotheses \code{(Finset.univ.image d1).card <= 3} and \code{exists mu0 : C, (Finset.univ.filter fun i : n => d2 i != mu0).card <= 3};
+  \item \emph{Lean vs.\ Python boundary on Proposition~\ref{prop:fm94}:} Lean~4.31.0 formally verifies all $7$ FM backward-lifting steps, $B_2 R_0 = [I_{20} \mid 0]$, the sufficiency theorem \code{exists\_weights\_of\_facets94} (all $94$ inequalities $\Rightarrow$ nonnegative weights $W$), the $10$-orbit reduction, all $10$ analytic orbit proofs, and all five main theorems (Theorems~\ref{thm:main-1}--\ref{thm:main-5}), whereas forward necessity $(R_7 B_2)_{i,c} \ge 0$, exact unimodularity $\det(R_0) = 1$, and the $94$ exact $\Q$-rank-$19$ facet irredundancy checks of Proposition~\ref{prop:fm94}(b) are verified symbolically in \code{anc/verify\_all\_theorems.py} rather than inside Lean.
+\end{itemize}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Mapping of paper results to the $35$ kernel-audited Lean~4.31.0 theorems (all $35/35$ verified via \code{VerifyAxioms.lean}).}
+  \label{tab:lean-map}
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Paper Result & Lean Declaration & File \\
+    \midrule
+    Prop.~\ref{prop:fm94}(a) (FM step lift, 7 steps, & \code{POVM3.FM94.fm\_step\_lift} (L378), \code{fm\_step1..7\_verified} & \code{FM94Certificate.lean} \\
+    $B_2 R_0 = [I_{20} \mid 0]$, 94-facet suff.) & (L1566--1590), \code{b2\_mul\_r0\_eq\_id} (L1601), & \\
+    & \code{exists\_weights\_of\_facets94} (L1670) & \\
+    Prop.~\ref{prop:10-orbits} ($S_3 \times S_3$ 10 orbits) & \code{POVM3.FM94.all94\_facets\_in\_10\_orbits} (L1903), & \code{FM94Certificate.lean} \\
+    & \code{all94\_of\_10\_orbits} (L1952) & \\
+    Sec.~\ref{sec:orbits} (Orbits \#1--\#10, equiv.) & \code{POVM3.orbitRep\_nonneg} (L2562), \code{povmMoments\_act} (L2823) & \code{OrbitProofs.lean} \\
+    Theorem~\ref{thm:main-5}(A) ($\POVM(3, 3)$) & \code{POVM3.povm3\_exists\_weights} (L2835), \code{povm3\_convex\_hull} & \code{OrbitProofs.lean} \\
+    & (L2849), \code{povm3\_poly\_identity} (L2983) & \\
+    Theorem~\ref{thm:support-vanishing}, $k \le 3$ padding & \code{MarcusDeOliveira3Eig.povm3\_holds} (L66), \code{support\_vanishing\_} & \code{MarcusDeOliveira3Eig.lean} \\
+    & \code{of\_gram\_rank} (L94), \code{povmk\_holds\_of\_le\_three} (L198) & \\
+    Prop.~\ref{prop:compressed-moc}, Theorem~\ref{thm:main-5}(B) & \code{moc\_weights\_of\_compressedPOVM} (L801), \code{marcus\_de\_oliveira\_} & \code{MarcusDeOliveira3Eig.lean} \\
+    (weights, unitary, swapped, & \code{three\_eig\_N\_minus\_3\_weights} (L1043), \code{...\_N\_minus\_3} (L1063), & \\
+    normal spectral thm, normal) & \code{...\_swapped} (L1224), \code{exists\_unitary\_diagonal\_of\_normal\_} & \\
+    & \code{charpoly} (L1370), \code{...\_normal\_three\_eig\_N\_minus\_3} (L1616) & \\
+    Theorem~\ref{thm:main-4} (Naimark equiv.) & \code{povm\_k\_3\_iff\_eigenvalue\_independent\_moc} (L1797) & \code{MarcusDeOliveira3Eig.lean} \\
+    Theorem~\ref{thm:main-1} ($m$-way DPP) & \code{DPPAndSharpness.extInner\_listWedge\_ofFn} (L918), \code{cauchy\_} & \code{DPPAndSharpness.lean} \\
+    & \code{binet\_gram\_det} (L955), \code{mway\_cross\_intersecting\_} & \\
+    & \code{projection\_dpp} (L1967) & \\
+    Theorem~\ref{thm:main-2} (4-color obstruction) & \code{U4\_no\_eig\_indep\_weights} (L2556), \code{sharpness\_four\_} & \code{DPPAndSharpness.lean} \\
+    & \code{distinct\_eigenvalues} (L2662) & \\
+    Theorem~\ref{thm:main-3} (Schur dom., \code{F01}) & \code{schur\_gram\_identity} (L3193), \code{schur\_complement\_psd\_} & \code{DPPAndSharpness.lean} \\
+    & \code{minor\_dominance} (L3255), \code{facet\_F01\_n6\_222} (L3487) & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Independent Python verification suite (exact symbolic/rational vs.\ numerical regression)}
+The ancillary verification script \code{anc/\allowbreak verify\_\allowbreak all\_\allowbreak theorems.py} together with the exact Fourier--Motzkin certificate file \code{anc/\allowbreak povm3\_\allowbreak exact\_\allowbreak fm\_\allowbreak certificate.json} ($203{,}474$ bytes) provide an independent, deterministic cross-check of all five theorems (exit code~$0$, $6/6$ checks passed). We distinguish sharply between \emph{exact integer, rational, and symbolic} checks (zero floating-point arithmetic) and \emph{high-precision or double-precision numerical regression} tests (which serve as empirical sanity checks rather than proofs):
+\begin{enumerate}[label=\textup{\textbf{Check~\arabic*.}},leftmargin=4.8em]
+  \item \emph{Exact FM certificate and polytope audit (exact $\Z/\Q$/SymPy):} independently constructs $B_2 \in \{0, 1\}^{20 \times 27}$, verifies $B_2 R_0 = [I_{20} \mid 0]$, $\rank(R_0) = 27$, $\det(R_0) = 1$, and the $I_7$ free-row block, replays all $7$ FM steps in exact \code{Fraction} arithmetic with reverse-order DAG acyclicity verification of all $1{,}448$ cone certificates ($\text{max\_den} = 4$, $\text{max\_coeff} = 3$, $\text{max\_entry} = 6$, $\text{avg\_len} = 2.88$), confirms $R_7 B_2 \ge 0$ and exact SymPy rank~$19$ on all $94$ facets, exact $S_3 \times S_3$ orbit sizes $[3,9,6,9,18,9,9,1,18,12]$, and $5/5$ exact rational backward FM lifts.
+  \item \emph{Symbolic equivariance, orbit identities, and $100$-digit \code{mpmath} (exact SymPy + $100$-digit numerical):} verifies all $4$ $S_3 \times S_3$ generators symbolically, matches all $10$ orbit formulas to $R_7$ with scale~$1$, proves Lemma~\ref{lem:three-ids}(ID1)--(ID3) and~\eqref{eq:orb10-decomp} identically zero in SymPy over general complex Hermitian variables, and checks Orbit~\#10 numerically at $100$-digit precision ($\max\text{err} = 3.57 \times 10^{-102}$).
+  \item \emph{Theorem~\ref{thm:main-1} (exact $\Q$ witness + IEEE-754 numerical regression):} verifies in exact \code{Fraction} arithmetic the $n = 6$, $(2, 2, 2)$ pairwise-coupling separation witness of Remark~\ref{rem:thm1-dominance} (all three disjoint couplings, unit coordinate occupancy, sum $= 3/2$), and runs IEEE-754 double-precision regression checks on all induction invariants across $7$ configurations $\times$ $25$ Haar unitary trials (including $m = 5$, unequal ranks, $r_a = 0$, and sub-identity $\sum P_a \prec I_n$; $\max$ (I2) numerical residual $+9.992 \times 10^{-16}$).
+  \item \emph{Theorem~\ref{thm:main-2} (exact $\Q$/SymPy):} verifies $U_4 U_4^\top = I_4$, the exact $4$-term witness $-3/98 < 0 \le \min_{\sigma \in S_4} = 0$, and the degree-$5$ monomial isolation $\lambda_{c(j)} \prod_{k \neq j} \mu_k$ across all $120$ permutations of $S_5$.
+  \item \emph{Theorem~\ref{thm:main-3} (IEEE-754 numerical regression):} tests the Schur-Gram identity, PSD minor dominance, and facet~\code{F01} across $200$ complex trials including the explicit singular case $\det(A_3) = 0$ ($\text{id\_err} = 6.913 \times 10^{-12}$, $\min\text{F01} = 0$).
+  \item \emph{Theorems~\ref{thm:main-4} and~\ref{thm:main-5}(B) (IEEE-754 numerical regression):} tests explicit $9 \times 9$ Naimark dilations ($15$ trials, $\max\text{err} = 1.803 \times 10^{-15}$) and $168$ end-to-end complex non-Hermitian MOC instances across $N = 3, \dots, 12$ (including $r_a < 3$, singular $A + U B U^*$, repeated eigenvalues, and non-concyclic spectra: $\max\text{rel\_err} = 1.026 \times 10^{-13}$, $\max\text{illegal } W = 0$).
+\end{enumerate}
+
+\begin{remark}[Remaining open frontier]
+  \label{rem:open-frontier}
+  All five theorems of this paper are unconditionally proved and Lean-4 formalized. Two sharply framed open problems remain for future work:
+  \begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+    \item \emph{General $k \times k$ three-outcome POVMs ($\POVM(k, 3)$ for $k \ge 4$):} By Theorem~\ref{thm:main-4}, proving $\POVM(k, 3)$ for all $k \ge 4$ is equivalent to settling the full \emph{eigenvalue-independent} three-distinct-eigenvalue Marcus--de Oliveira problem for arbitrary partners (which in particular implies bare MOC inclusion~\eqref{eq:moc} for every three-distinct-eigenvalue partition, including the pivotal open $(2, 2, 2) \times (1^6)$ case; note that bare MOC inclusion alone does not supply the universal weights needed for the converse). Developing an inductive matrix-transport or real-stability proof bypassing facet enumeration (as $P_{\POVM}(4, 3)$ is already a $47$-dimensional polytope in $48$ moment coordinates with $81$ vertices) is the central open question.
+    \item \emph{Orthogonal compound lifting at $n = 5$:} Following Zheng~\cite{Zheng2026} ($n = 4$) and Eriksson's refutation for all $n \ge 6$~\cite{Eriksson2026}, $n = 5$ remains the sole undecided dimension for the inclusion $M(U(n)) \subseteq \conv(M(O(n)))$.
+  \end{enumerate}
+\end{remark}
+
+\par\medskip\noindent\textbf{Supplementary material.}\enspace
+The \proofhref{https://github.com/SamPetkov/marcus-de-oliveira-3eig-povm-lean}{companion repository on GitHub} contains the supporting material and a guide to its scope.
+The \href{https://hexagonmath.org/2612.01995v1}{original version on Hexagon} remains available.
+\par\medskip
+\begin{thebibliography}{99}
+
+\bibitem{BebianoKovacecProvidencia1994}
+N.~Bebiano, A.~Kova\v{c}ec, and J.~da~Provid\^encia,
+\emph{The validity of the Marcus--de Oliveira conjecture for essentially Hermitian matrices},
+Linear Algebra Appl. \textbf{197--198} (1994), 411--427.
+
+\bibitem{BebianoMerikoskiProvidencia1987}
+N.~Bebiano, J.~K. Merikoski, and J.~da~Provid\^encia,
+\emph{On a conjecture of G.~N. de Oliveira on determinants},
+Linear and Multilinear Algebra \textbf{20} (1987), no.~2, 167--170.
+
+\bibitem{BebianoProvidencia2025}
+N.~Bebiano and J.~P. da~Provid\^encia,
+\emph{Revisiting the Marcus--de Oliveira conjecture},
+Mathematics \textbf{13} (2025), no.~5, Article~711, 9~pp.,
+\nolinkurl{doi:10.3390/math13050711}.
+
+\bibitem{BebianoProvidenciaKovacec2007}
+N.~Bebiano, J.~da~Provid\^encia, and A.~Kova\v{c}ec,
+\emph{An extension of Birkhoff's theorem with an application to determinants},
+Linear Algebra Appl. \textbf{427} (2007), no.~1, 130--137,
+\nolinkurl{doi:10.1016/j.laa.2007.06.025}.
+
+\bibitem{Drury1992}
+S.~W. Drury,
+\emph{A counterexample to a question of Merikoski and Virtanen on the compounds of unitary matrices},
+Linear Algebra Appl. \textbf{168} (1992), 251--257.
+
+\bibitem{Drury1999}
+S.~W. Drury,
+\emph{OMC for Householder reflections},
+Linear Algebra Appl. \textbf{298} (1999), no.~1--3, 159--169.
+
+\bibitem{Drury2004}
+S.~W. Drury,
+\emph{The external vertices conjecture in case $n = 4$},
+Electron. J. Linear Algebra \textbf{11} (2004), 180--191.
+
+\bibitem{Drury2006}
+S.~W. Drury,
+\emph{Essentially Hermitian matrices revisited},
+Electron. J. Linear Algebra \textbf{15} (2006), 285--296.
+
+\bibitem{Drury2007}
+S.~W. Drury,
+\emph{OMC for scalar multiples of unitaries},
+Linear Algebra Appl. \textbf{422} (2007), no.~1, 318--325.
+
+\bibitem{Eriksson2026}
+L.~Eriksson,
+\emph{Refutation of Marcus--de Oliveira orthogonal convex hull lifting for all $n \ge 6$ via Tao's $S_6$ and $\operatorname{Out}(S_6)$},
+unrefereed preprint on airr.science (8 December 2026),
+Record ID \nolinkurl{ARR-2026-5B9HFZVHVM8NDS5N}.
+
+\bibitem{Fiedler1971}
+M.~Fiedler,
+\emph{Bounds for the determinant of the sum of Hermitian matrices},
+Proc. Amer. Math. Soc. \textbf{30} (1971), 27--31.
+
+\bibitem{FormalConjectures}
+Google DeepMind,
+\emph{Formal Conjectures} (Lean~4 repository),
+\nolinkurl{FormalConjectures/Wikipedia/DeterminantalConjecture.lean},
+\url{https://github.com/google-deepmind/formal-conjectures}.
+
+\bibitem{FrenkelWeiner2015}
+P.~E. Frenkel and M.~Weiner,
+\emph{Classical information storage in an $n$-level quantum system},
+Comm. Math. Phys. \textbf{340} (2015), 563--574,
+\nolinkurl{doi:10.1007/s00220-015-2463-0}.
+
+\bibitem{Kovacec1994}
+A.~Kova\v{c}ec,
+\emph{On a conjecture of Marcus and de Oliveira},
+Linear Algebra Appl. \textbf{201} (1994), 91--97,
+\nolinkurl{doi:10.1016/0024-3795(94)90107-4}.
+
+\bibitem{Lyons2003}
+R.~Lyons,
+\emph{Determinantal probability measures},
+Publ. Math. Inst. Hautes \'Etudes Sci. \textbf{98} (2003), 167--212,
+\nolinkurl{doi:10.1007/s10240-003-0016-0}.
+
+\bibitem{Marcus1973}
+M.~Marcus,
+\emph{Derivations, Pl\"ucker relations, and the numerical range},
+Indiana Univ. Math. J. \textbf{22} (1973), no.~12, 1137--1149.
+
+\bibitem{MerikoskiVirtanen1993}
+J.~K. Merikoski and A.~Virtanen,
+\emph{Some further notes on the Marcus--de Oliveira determinantal conjecture},
+Linear Algebra Appl. \textbf{187} (1993), 259--262.
+
+\bibitem{MuleroMartinez2026}
+J.~I. Mulero-Mart\'{\i}nez,
+\emph{A variational framework for determinantal inequalities of normal matrices: successes and obstructions},
+Linear Algebra Appl. \textbf{740} (2026), 19--38,
+\nolinkurl{doi:10.1016/j.laa.2026.03.019}.
+
+\bibitem{deOliveira1982}
+G.~N. de~Oliveira,
+\emph{Normal matrices (research problem)},
+Linear and Multilinear Algebra \textbf{12} (1982), 153--154.
+
+\bibitem{Petkov2026}
+S.~Petkov,
+\emph{The Marcus--de Oliveira determinantal conjecture for all $(r_1, r_2, 1)$ spectra via exterior-algebra DPP stochastic domination},
+companion preprint (December 2026).
+
+\bibitem{ProvidenciaBebiano1986}
+J.~da~Provid\^encia and N.~Bebiano,
+\emph{Matrices satisfying a conjecture of G.~N. de Oliveira on determinants},
+Linear Algebra Appl. \textbf{78} (1986), 187--198,
+\nolinkurl{doi:10.1016/0024-3795(86)90023-6}.
+
+\bibitem{Rodtes2021}
+K.~Rodtes,
+\emph{A class of normal dilation matrices affirming the Marcus--de Oliveira conjecture},
+Oper. Matrices \textbf{15} (2021), no.~1, 127--130.
+
+\bibitem{Shitov2025}
+Y.~N. Shitov,
+\emph{A further sufficient condition for the determinantal conjecture},
+Izv. Math. \textbf{89} (2025), no.~4, 862--869,
+\nolinkurl{doi:10.4213/im9292e}.
+
+\bibitem{Zheng2026}
+D.~Zheng,
+\emph{The Marcus--de Oliveira conjecture for $n = 4$},
+unrefereed preprint (October 2026),
+\nolinkurl{doi:10.13140/rg.2.2.36790.25923}.
+
+\end{thebibliography}
+
+\end{document}

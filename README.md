@@ -1,5 +1,7 @@
 # Three-outcome measurements and the Marcus–de Oliveira determinant bound
 
+[Hexagon 2612.01995v1](https://hexagonmath.org/2612.01995v1) · [Single-column PDF](reading-edition/main.pdf) · [LaTeX source](reading-edition/main.tex)
+
 **Samuil Petkov** · Department of Physics, École normale supérieure, Université PSL
 
 Lean 4 companion to [Hexagon 2612.01995](https://hexagonmath.org/2612.01995), *The Complete $3 \times 3$ Three-Outcome POVM Minor Polytope, All $(r_1,r_2,r_3) \times (N-3,1,1,1)$ Complex Normal Marcus–de Oliveira Conjecture, and Universal $m$-Way Projection-DPP Dominance*. The author describes the work as primarily AI-generated.
